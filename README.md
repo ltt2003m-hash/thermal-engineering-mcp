@@ -7,6 +7,7 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-green.svg)](https://www.python.org/)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2024--11--05-teal.svg)](https://modelcontextprotocol.io/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20stdlib%20only-orange.svg)](#quick-start)
+[![Glama MCP Server](https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp/badges/score.svg)](https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp)
 
 ---
 
@@ -23,6 +24,20 @@ Industrial plant engineers and procurement teams using AI coding/research agents
 | `audit_coil_quote_weight` | Compares theoretical bare-core metal net weight (kg) and heat-transfer surface area (m²) across competing quotes | Pure physics metal densities (TP2 Copper, 304, 316L, 20# Carbon Steel, 09CrCuSb ND Steel, Aluminum fin); zero pricing formulas |
 | `calc_flue_gas_acid_dew_point` | Computes sulfuric acid dew point (°C) and wall-temperature safety margin for atmospheric (`< 0.1 MPa`) flue-gas air preheaters | Verhoff-Banchero (1974) correlation + `09CrCuSb` ND Steel (`GB 150.2-2011`, `NB/T 47019`, `SH/T 3096`) guidance |
 | `build_no_drawing_coil_rfq` | Builds a structured `MOQ 1` no-drawing field-survey RFQ (`A×B×C×D`, LH/RH handing, FPI, material whitelist) | Includes `2D Approval Drawing` prior to fabrication; pressure test, MTR, PMI, SGS/TUV/BV witness & export crating available per project specification |
+
+---
+
+## Glama MCP Server Listing
+
+View this server on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp):
+
+<a href="https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp/badge" alt="Thermal Engineering MCP Server on Glama" />
+</a>
+
+On the Glama listing page, engineers and developers can:
+- browse all 5 deterministic thermal-engineering tools and check the server quality score
+- test the server online before local installation using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
