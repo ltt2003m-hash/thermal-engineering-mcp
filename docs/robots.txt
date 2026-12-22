@@ -1,0 +1,6 @@
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
+User-agent: *
+Allow: /
+
+Sitemap: https://ltt2003m-hash.github.io/thermal-engineering-mcp/sitemap.xml

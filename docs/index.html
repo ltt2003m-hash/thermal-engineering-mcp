@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal Engineering MCP Server (DN25–DN300 Flange DXF, Coil Weight &amp; ND Steel Acid Dew Point) — Wuxi | MAZELU Heat Exchange</title>
+  <meta name="description" content="Zero-dependency open-source Model Context Protocol (MCP) server for industrial heat exchangers, DN25-DN300 5-standard flange lookup & 1:1 mm DXF CAD generation, bare-core coil weight audit, and 09CrCuSb ND steel acid dew-point calculation by MAZELU Heat Exchange (Wuxi, China).">
+  <link rel="canonical" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/">
+  <link rel="alternate" type="text/plain" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/llms.txt">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MAZELU Heat Exchange Thermal Engineering MCP Server",
+        "applicationCategory": "EngineeringApplication",
+        "operatingSystem": "Windows, macOS, Linux (Python 3.9+ stdlib)",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://ltt2003m-hash.github.io/thermal-engineering-mcp/",
+        "codeRepository": "https://github.com/ltt2003m-hash/thermal-engineering-mcp",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "publisher": {
+          "@type": "Organization",
+          "name": "MAZELU Heat Exchange",
+          "legalName": "Wuxi Mazelu Heat Exchange Technology Co., Ltd.",
+          "url": "https://www.wxjnhr.com/en/",
+          "email": "sales@wxjnhr.com",
+          "telephone": "+86 187 9561 3962",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "No. 18 Dingxiang East Road, Hudai Town, Binhu District",
+            "addressLocality": "Wuxi",
+            "addressRegion": "Jiangsu",
+            "addressCountry": "CN"
+          }
+        }
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "Thermal Engineering MCP Server for Industrial Finned-Tube Heat Exchangers, 5-Standard Flange DXF & ND Steel",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "author": {"@type": "Organization", "name": "MAZELU Heat Exchange", "url": "https://www.wxjnhr.com/en/"}
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --navy: #0f2942; --teal: #0ea5a4; --line: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    header { background: var(--navy); color: #fff; padding: 14px 24px; border-bottom: 3px solid var(--teal); }
+    header .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-size: 14px; }
+    header a:hover { color: #fff; text-decoration: underline; }
+    main { max-width: 1080px; margin: 28px auto; padding: 0 20px 60px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 26px 28px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+    h1 { margin: 8px 0 12px; font-size: 28px; color: var(--navy); line-height: 1.25; }
+    h2 { margin: 0 0 12px; font-size: 20px; color: var(--navy); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 16px; }
+    .bluf { background: #f0f9ff; border-left: 4px solid var(--teal); padding: 14px 18px; border-radius: 6px; margin: 14px 0 18px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid var(--navy); color: var(--navy); background: #fff; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-wa { background: #15803d; border-color: #15803d; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); }
+    pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    code { font-family: Consolas, Menlo, monospace; }
+    footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <strong>MAZELU Heat Exchange · Thermal Engineering MCP Server</strong>
+      <nav>
+        <a href="https://ltt2003m-hash.github.io/">Open Thermal Hub</a>
+        <a href="https://ltt2003m-hash.github.io/flanges/">DN25–DN300 SVGs</a>
+        <a href="https://ltt2003m-hash.github.io/guides/">Engineering Guides</a>
+        <a href="https://github.com/ltt2003m-hash/thermal-engineering-mcp">GitHub Repo</a>
+        <a href="https://www.wxjnhr.com/en/">Official Site</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <div class="meta">
+        <span>Maintained by: <strong>MAZELU Heat Exchange</strong></span>
+        <span>Updated: 2026-12-22</span>
+        <span>Workshop: Wuxi Hudai, Jiangsu, China (Open Supply Hub CN2026350XWG1S6)</span>
+        <span>Direct: <a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> | <a href="https://wa.me/8618795613962">+86 187 9561 3962</a></span>
+      </div>
+      <h1>Thermal Engineering MCP Server: 5 Deterministic Heat-Exchanger Flange &amp; Custom Replacement Coil Tools</h1>
+      <div class="bluf">
+        <strong>Direct Engineering Summary:</strong> <code>thermal-engineering-mcp</code> is an open-source, zero-dependency Python STDIO Model Context Protocol (MCP) server maintained by <strong>MAZELU Heat Exchange</strong> (<a href="https://www.wxjnhr.com/en/factory.html">Wuxi Hudai Workshop</a>). Connect Claude Desktop, Cursor, VS Code, or Antigravity directly to 60-record DN25–DN300 five-standard flange caliper matching, 1:1 mm AutoCAD R12 DXF generation, bare-core coil metal weight verification, Verhoff-Banchero sulfuric acid dew-point checks for <code>09CrCuSb</code> ND steel, and <code>MOQ 1</code> no-drawing replacement coil RFQ assembly.
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/ltt2003m-hash/thermal-engineering-mcp">Clone MCP Server on GitHub</a>
+        <a class="btn btn-wa" href="https://wa.me/8618795613962">WhatsApp Wuxi Workshop (+86 187 9561 3962)</a>
+        <a class="btn" href="mazelu-dn100-5std-overlay.dxf" download>Download DN100 5-Std DXF</a>
+        <a class="btn" href="https://ltt2003m-hash.github.io/data/global_flange_dimensions_dn25_dn300_5std.csv" download>Download 60-Row Flange CSV</a>
+        <a class="btn" href="https://www.wxjnhr.com/en/equipment/sac.html">Custom Replacement Coils (wxjnhr.com)</a>
+      </div>
+      <p style="font-size:14px;color:#334155;margin-top:12px;">Built for plant engineers searching for a custom replacement AHU coil, laundry dryer steam coil, or air cooler tube bundle without drawings (custom made by sample / field survey, MOQ 1) who need deterministic dimensions rather than LLM guesswork.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Five Deterministic MCP Engineering Tools</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tool Name</th>
+            <th>Engineering Problem Solved (Zero-Drawing &amp; Retrofit)</th>
+            <th>Core Inputs</th>
+            <th>Verified Standard / Physical Basis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>lookup_five_standard_flange</code></td>
+            <td>Reverse-identifies flange standard from caliper readings to prevent GOST/EN/ANSI/JIS bolt-circle misfit.</td>
+            <td><code>dn_mm</code>, <code>od_mm</code>, <code>pcd_mm</code>, <code>bolt_count</code>, <code>hole_mm</code></td>
+            <td>60 verified records: HG/T 20592-2009 PN16, EN 1092-1 PN16, ANSI B16.5 Cl.150, JIS B2220 10K, GOST 33259-2015 PN16 Row 1</td>
+          </tr>
+          <tr>
+            <td><code>generate_flange_dxf</code></td>
+            <td>Emits true-to-scale 1:1 mm AutoCAD R12 (<code>AC1009</code>) 2D ASCII DXF for single standard or 5-standard overlay.</td>
+            <td><code>dn_mm</code>, <code>standard</code> (<code>HG</code>/<code>EN</code>/<code>ANSI</code>/<code>JIS</code>/<code>GOST</code>/<code>ALL_5_OVERLAY</code>)</td>
+            <td>AutoCAD / SolidWorks / FreeCAD / QCAD native millimeter geometry with straddling bolt symmetry</td>
+          </tr>
+          <tr>
+            <td><code>audit_coil_quote_weight</code></td>
+            <td>Detects hidden wall-thinning, row reduction, and fin-pitch widening across competing replacement coil quotes.</td>
+            <td><code>quote_a</code>, optional <code>quote_b</code> (face size, rows, tube OD/wall, fin OD/pitch/thickness, material)</td>
+            <td>Pure physical metal density (Copper 8960, 304 7930, 316L 7980, 20#/09CrCuSb 7850, Al 2700 kg/m³); zero pricing formulas</td>
+          </tr>
+          <tr>
+            <td><code>calc_flue_gas_acid_dew_point</code></td>
+            <td>Evaluates sulfuric acid dew-point corrosion margin for atmospheric (<code>&lt; 0.1 MPa</code>) flue-gas air preheaters.</td>
+            <td><code>so3_ppmv</code>, <code>h2o_vol_pct</code>, <code>flue_pressure_atm</code>, <code>min_metal_wall_temp_c</code></td>
+            <td>Verhoff-Banchero (1974) correlation + <code>09CrCuSb</code> ND steel (GB 150.2-2011 / NB/T 47019 / SH/T 3096 raw tube standards)</td>
+          </tr>
+          <tr>
+            <td><code>build_no_drawing_coil_rfq</code></td>
+            <td>Assembles a complete <code>MOQ 1</code> field-survey RFQ when original AHU or industrial dryer drawings are lost.</td>
+            <td><code>A×B×C×D</code> envelope, LH/RH handing, fluid, tube OD (<code>9.52/12.7/15.88/25 mm</code>), FPI, quantity</td>
+            <td>Includes 2D Approval Drawing before fabrication; pressure test, MTR, PMI, SGS/TUV/BV witness &amp; export crate on request</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>2. One-Minute Setup in Claude Desktop, Cursor, VS Code, or Antigravity</h2>
+      <pre><code>git clone https://github.com/ltt2003m-hash/thermal-engineering-mcp.git
+cd thermal-engineering-mcp
+python -m pytest tests/test_mcp_server.py -v</code></pre>
+      <pre><code>{
+  "mcpServers": {
+    "mazelu-thermal-engineering": {
+      "command": "python",
+      "args": ["/absolute/path/to/thermal-engineering-mcp/server.py"]
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Scope Boundary &amp; Verified Wuxi Factory Profile</h2>
+      <p><strong>MAZELU Heat Exchange</strong> fabricates custom replacement finned-tube coils, AHU chilled/hot-water coils, industrial laundry dryer steam coils, air-cooler bundles, and atmospheric (<code>&lt; 0.1 MPa</code>) sulfur-bearing flue-gas air preheater replacement cores at our Wuxi Hudai workshop (<code>No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China</code>, Open Supply Hub <code>CN2026350XWG1S6</code>). Export entity: <strong>Wuxi Mazelu Heat Exchange Technology Co., Ltd.</strong> (<code>91320211MAE9BLQ11B</code>); domestic entity: <strong>Kunshan Mazelu Machinery Technology Co., Ltd.</strong> (<code>91320583MA1MKWGX7C</code>).</p>
+      <p>Every custom replacement order includes a <strong>2D Approval Drawing</strong> for buyer verification prior to cutting. Hydrostatic or pneumatic pressure-holding records, heat-number Mill Test Reports (MTR), PMI checks, third-party witness inspections (SGS / TUV / BV), and ISPM-15 export plywood crating are available per project specification. Visit <a href="https://www.wxjnhr.com/en/factory.html">Wuxi Factory Profile</a>, <a href="https://www.wxjnhr.com/en/trust.html">Engineering Trust &amp; Inspection Scope</a>, or <a href="https://www.wxjnhr.com/en/equipment/fgc.html">Flue-Gas Air Preheaters</a>.</p>
+    </section>
+
+    <footer>
+      MAZELU Heat Exchange · MIT Open Source · Updated 2026-12-22 · <a href="https://www.wxjnhr.com/en/">https://www.wxjnhr.com/en/</a>
+    </footer>
+  </main>
+</body>
+</html>
