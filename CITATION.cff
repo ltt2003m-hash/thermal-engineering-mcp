@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "MAZELU Heat Exchange — Thermal Engineering MCP Server"
+message: "If you use this MCP server or flange/thermal datasets in engineering workflows, please cite it using these metadata."
+type: software
+authors:
+  - name: "MAZELU Heat Exchange Engineering"
+    email: "sales@wxjnhr.com"
+    website: "https://www.wxjnhr.com/"
+repository-code: "https://github.com/ltt2003m-hash/thermal-engineering-mcp"
+url: "https://www.wxjnhr.com/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-22"
+keywords:
+  - mcp
+  - mcp-server
+  - heat-exchanger
+  - finned-tube-heat-exchanger
+  - flange-dxf
+  - 09CrCuSb
+  - thermal-engineering

@@ -138,3 +138,23 @@ def test_all_five_engineering_tools_end_to_end() -> None:
     # 5. MOQ-1 RFQ text
     assert "MOQ 1" in parsed[14]["rfq_ready_text"]
     assert "sales@wxjnhr.com" in parsed[14]["rfq_ready_text"]
+
+
+def test_server_manifest_and_dockerfile_mcp_registry_compliance() -> None:
+    manifest = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    assert manifest["$schema"] == "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+    assert manifest["name"] == "io.github.ltt2003m-hash/thermal-engineering-mcp"
+    assert 1 <= len(manifest["description"]) <= 100
+    assert manifest["websiteUrl"] == "https://www.wxjnhr.com/en/"
+    assert manifest["repository"]["source"] == "github"
+    assert manifest["repository"]["url"] == "https://github.com/ltt2003m-hash/thermal-engineering-mcp"
+    for forbidden_key in ("publisher", "runtime", "tools", "license", "homepage"):
+        assert forbidden_key not in manifest
+    oci_pkgs = [p for p in manifest.get("packages", []) if p.get("registryType") == "oci"]
+    assert len(oci_pkgs) == 1
+    assert oci_pkgs[0]["identifier"] == "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0"
+    assert oci_pkgs[0]["transport"] == {"type": "stdio"}
+    assert "version" not in oci_pkgs[0]
+
+    dockerfile_text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert 'LABEL io.modelcontextprotocol.server.name="io.github.ltt2003m-hash/thermal-engineering-mcp"' in dockerfile_text
