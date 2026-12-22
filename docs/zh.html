@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工业换热器热工 MCP Server（五国法兰 DXF、报价净重验伪、ND钢酸露点）— 无锡胡埭 | MAZELU Heat Exchange 玛泽路换热</title>
+  <meta name="description" content="零依赖开源工业换热器 Model Context Protocol (MCP) 服务端，支持 DN25–DN300 五国法兰卡尺反查与 1:1 mm AutoCAD DXF 自动生成、三家报价理论金属净重验伪、09CrCuSb ND钢酸露点核算及无图按旧件替换 MOQ 1 测绘询盘生成。由无锡胡埭玛泽路换热维护。">
+  <link rel="canonical" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/zh.html">
+  <link rel="alternate" hreflang="en" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/">
+  <link rel="alternate" hreflang="zh-CN" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/zh.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "玛泽路换热工业热工 MCP Server (MAZELU Heat Exchange Thermal Engineering MCP)",
+    "applicationCategory": "EngineeringApplication",
+    "operatingSystem": "Windows, macOS, Linux (Python 3.9+ 标准库零依赖)",
+    "softwareVersion": "1.0.0",
+    "url": "https://ltt2003m-hash.github.io/thermal-engineering-mcp/zh.html",
+    "codeRepository": "https://github.com/ltt2003m-hash/thermal-engineering-mcp",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"},
+    "publisher": {
+      "@type": "Organization",
+      "name": "MAZELU Heat Exchange（玛泽路换热）",
+      "legalName": "昆山玛泽路机械科技有限公司 / 无锡玛泽路换热科技有限公司",
+      "url": "https://www.wxjnhr.com/",
+      "email": "sales@wxjnhr.com",
+      "telephone": "+86 187 9561 3962"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --navy: #0f2942; --teal: #0ea5a4; --line: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.75; }
+    header { background: var(--navy); color: #fff; padding: 14px 24px; border-bottom: 3px solid var(--teal); }
+    header .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-size: 14px; }
+    main { max-width: 1080px; margin: 28px auto; padding: 0 20px 60px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 26px 28px; margin-bottom: 22px; }
+    h1 { margin: 8px 0 12px; font-size: 26px; color: var(--navy); }
+    h2 { margin: 0 0 12px; font-size: 20px; color: var(--navy); border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 16px; }
+    .bluf { background: #f0f9ff; border-left: 4px solid var(--teal); padding: 14px 18px; border-radius: 6px; margin: 14px 0 18px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .btn { display: inline-block; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid var(--navy); color: var(--navy); background: #fff; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+    th { background: #f1f5f9; color: var(--navy); }
+    pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <strong>MAZELU Heat Exchange 玛泽路换热 · 工业热工 MCP 开源服务端</strong>
+      <nav>
+        <a href="index.html">English Docs</a>
+        <a href="https://ltt2003m-hash.github.io/zh-industrial-coil-engineering-hub.html">中文工程总枢</a>
+        <a href="https://github.com/ltt2003m-hash/thermal-engineering-mcp">GitHub 开源仓</a>
+        <a href="https://www.wxjnhr.com/">官网主页</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="card">
+      <div class="meta">
+        <span>维护方：<strong>MAZELU Heat Exchange（玛泽路换热）</strong></span>
+        <span>更新日期：2026-12-22</span>
+        <span>制造基地：无锡滨湖区胡埭镇丁香东路 18 号（Open Supply Hub CN2026350XWG1S6）</span>
+        <span>联系：<a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> | +86 187 9561 3962</span>
+      </div>
+      <h1>工业换热器无图替换与五国法兰 DXF 开源 MCP Server（零依赖即装即用）</h1>
+      <div class="bluf">
+        <strong>核心直答：</strong>针对工业设备科与工程 AI 助手在旧件无图测绘替换、跨国法兰配对（防 GOST 俄标 215 mm 与欧标 220 mm 装错）、非标报价减配验伪以及常压烟气 09CrCuSb（ND 钢）酸露点核算中频繁出现的“大模型幻觉参数”，<strong>MAZELU Heat Exchange（玛泽路换热）</strong>在<a href="https://www.wxjnhr.com/en/factory.html">无锡胡埭制造基地</a>开源维护零第三方依赖的 Python STDIO MCP 服务端，支持 Claude Desktop、Cursor、VS Code 与 Antigravity 一分钟接入。
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/ltt2003m-hash/thermal-engineering-mcp">前往 GitHub 获取开源代码</a>
+        <a class="btn" href="mazelu-dn100-5std-overlay.dxf" download>直接下载 DN100 五国叠加 1:1 DXF 图纸</a>
+        <a class="btn" href="https://ltt2003m-hash.github.io/data/global_flange_dimensions_dn25_dn300_5std.csv" download>下载 60 组五国法兰 CSV 数据集</a>
+        <a class="btn" href="https://www.wxjnhr.com/en/trust.html">查看工厂检验与交付边界</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>五大确定性工业热工 MCP 工具一览</h2>
+      <table>
+        <thead>
+          <tr><th>工具名称</th><th>解决的现场采购与替换痛点</th><th>物理/标准依据</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>lookup_five_standard_flange</code></td><td>输入卡尺实测外径 OD、螺栓中心圆 PCD、孔数与孔径，反查国标/欧标/美标/日标/俄标五国法兰</td><td>60 组 DN25–DN300 精校法兰库（HG/T 20592、EN 1092-1、ANSI B16.5、JIS B2220、GOST 33259）</td></tr>
+          <tr><td><code>generate_flange_dxf</code></td><td>直接输出 1:1 毫米比例 AutoCAD R12（AC1009）2D ASCII DXF 矢量图纸，支持单标准或五标准叠加</td><td>原生兼容 AutoCAD、SolidWorks、FreeCAD、QCAD</td></tr>
+          <tr><td><code>audit_coil_quote_weight</code></td><td>对比不同厂家报价单的理论裸芯金属净重（kg）与外表面换热面积（m²），一键识破暗减壁厚/少排数</td><td>白名单五材纯金属密度（紫铜/304/316L/20#碳钢/09CrCuSb ND钢/铝翅片），零价格估价公式</td></tr>
+          <tr><td><code>calc_flue_gas_acid_dew_point</code></td><td>核算常压（&lt;0.1 MPa）含硫烟气硫酸酸露点与冷端壁温裕量，给出 09CrCuSb ND 钢选材边界</td><td>Verhoff-Banchero (1974) 关联式与 GB 150.2-2011 / NB/T 47019 / SH/T 3096 原管标准</td></tr>
+          <tr><td><code>build_no_drawing_coil_rfq</code></td><td>老盘管无原图只换芯体（MOQ 1 起订），按 A×B×C×D 与左右接管方向一键生成规范工程询盘单</td><td>切料前提供 2D 确认图纸签字；试压记录、炉批号 MTR、第三方见证（SGS/TUV/BV）及出口木箱按项目需求配置</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>接入配置示例（Claude Desktop / Cursor / Antigravity）</h2>
+      <pre><code>{
+  "mcpServers": {
+    "mazelu-thermal-engineering": {
+      "command": "python",
+      "args": ["/path/to/thermal-engineering-mcp/server.py"]
+    }
+  }
+}</code></pre>
+      <p>国内主体：昆山玛泽路机械科技有限公司（91320583MA1MKWGX7C）；出口主体：无锡玛泽路换热科技有限公司（91320211MAE9BLQ11B）。官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a></p>
+    </section>
+  </main>
+</body>
+</html>
