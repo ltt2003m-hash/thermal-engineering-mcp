@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazelu-thermal-engineering-mcp"
+version = "1.0.0"
+description = "Zero-dependency STDIO MCP server for DN25-DN300 5-standard flange DXF CAD, bare-core coil quote weight audit, Verhoff-Banchero 09CrCuSb ND steel acid dew point, and MOQ-1 no-drawing coil RFQ building (MAZELU Heat Exchange)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+  { name = "MAZELU Heat Exchange (Wuxi Mazelu Heat Exchange Technology Co., Ltd.)", email = "sales@wxjnhr.com" }
+]
+keywords = ["mcp", "mcp-server", "heat-exchanger", "flange", "dxf", "cad", "hvac", "nd-steel", "thermal-engineering"]
+
+[project.urls]
+Homepage = "https://ltt2003m-hash.github.io/thermal-engineering-mcp/"
+Repository = "https://github.com/ltt2003m-hash/thermal-engineering-mcp"
+"Official Manufacturer" = "https://www.wxjnhr.com/en/"
+
+[project.scripts]
+mazelu-thermal-mcp = "server:serve_stdio"
+
+[tool.setuptools]
+py-modules = ["server"]
+include-package-data = true
