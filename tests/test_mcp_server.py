@@ -257,7 +257,143 @@ def test_streamable_http_endpoints() -> None:
 
         status_404, _ = _http_json(f"{base}/unknown")
         assert status_404 == 404
+
+        # Negative dimension & unknown DN checks over Streamable HTTP too
+        status_bad, resp_bad = _http_json(
+            f"{base}/mcp",
+            method="POST",
+            body={
+                "jsonrpc": "2.0",
+                "id": 99,
+                "method": "tools/call",
+                "params": {
+                    "name": "lookup_five_standard_flange",
+                    "arguments": {"dn_mm": 999},
+                },
+            },
+        )
+        assert status_bad == 200 and resp_bad is not None
+        assert resp_bad["result"]["isError"] is True
     finally:
         httpd.shutdown()
         httpd.server_close()
         thread.join(timeout=5)
+
+
+def test_negative_dimensions_and_unknown_dn_return_is_error() -> None:
+    """回归门禁（BUG-1A/1B/1C）：非正数尺寸、非法 fpi 与未知通径 dn_mm=999 必须返回 isError=True。"""
+    bad_calls = [
+        {
+            "jsonrpc": "2.0",
+            "id": 101,
+            "method": "tools/call",
+            "params": {
+                "name": "build_no_drawing_coil_rfq",
+                "arguments": {
+                    "a_casing_length_mm": -500,
+                    "b_casing_height_mm": 1000,
+                    "c_casing_depth_mm": 220,
+                    "d_connection_center_mm": 820,
+                },
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 102,
+            "method": "tools/call",
+            "params": {
+                "name": "build_no_drawing_coil_rfq",
+                "arguments": {
+                    "a_casing_length_mm": 1500,
+                    "b_casing_height_mm": 1000,
+                    "c_casing_depth_mm": 220,
+                    "d_connection_center_mm": 0,
+                },
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 103,
+            "method": "tools/call",
+            "params": {
+                "name": "build_no_drawing_coil_rfq",
+                "arguments": {
+                    "a_casing_length_mm": 1500,
+                    "b_casing_height_mm": 1000,
+                    "c_casing_depth_mm": 220,
+                    "d_connection_center_mm": 820,
+                    "fpi": -8,
+                },
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 104,
+            "method": "tools/call",
+            "params": {
+                "name": "audit_coil_quote_weight",
+                "arguments": {
+                    "quote_a": {
+                        "face_width_mm": -1000,
+                        "face_height_mm": 1000,
+                        "tube_rows": 4,
+                        "tube_pitch_mm": 50,
+                        "tube_od_mm": 25,
+                        "tube_wall_mm": 2.0,
+                        "fin_od_mm": 57,
+                        "fin_pitch_mm": 3.2,
+                        "fin_thickness_mm": 0.4,
+                        "tube_material": "316l",
+                        "fin_material": "316l",
+                    }
+                },
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 105,
+            "method": "tools/call",
+            "params": {
+                "name": "audit_coil_quote_weight",
+                "arguments": {
+                    "quote_a": {
+                        "face_width_mm": 1500,
+                        "face_height_mm": -500,
+                        "tube_rows": 0,
+                        "tube_pitch_mm": 50,
+                        "tube_od_mm": 25,
+                        "tube_wall_mm": 2.0,
+                        "fin_od_mm": 57,
+                        "fin_pitch_mm": 3.2,
+                        "fin_thickness_mm": 0,
+                        "tube_material": "316l",
+                        "fin_material": "316l",
+                    }
+                },
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 106,
+            "method": "tools/call",
+            "params": {
+                "name": "lookup_five_standard_flange",
+                "arguments": {"dn_mm": 999},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 107,
+            "method": "tools/call",
+            "params": {
+                "name": "lookup_five_standard_flange",
+                "arguments": {"dn_mm": -100},
+            },
+        },
+    ]
+    resps = run_rpc_session(bad_calls)
+    assert len(resps) == len(bad_calls)
+    for r in resps:
+        assert r["result"]["isError"] is True, f"Expected isError=True for id={r['id']}, got {r}"
+        err_payload = json.loads(r["result"]["content"][0]["text"])
+        assert "error" in err_payload and err_payload["error"]

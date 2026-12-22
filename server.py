@@ -43,6 +43,19 @@ def _contact_metadata() -> Dict[str, str]:
         "contact_phone": CONTACT_PHONE,
     }
 
+
+def _parse_positive_number(val: Any, field_name: str) -> float:
+    """严格校验输入字段为有限正数 (> 0)，拒绝布尔值、空值、NaN/Inf 与非正数。"""
+    if val is None or val == "" or isinstance(val, bool):
+        raise ValueError(f"{field_name} is required and must be a finite number > 0 (got {val!r}).")
+    try:
+        num = float(val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} must be a valid number > 0 (got {val!r}).") from exc
+    if not math.isfinite(num) or num <= 0.0:
+        raise ValueError(f"{field_name} must be a finite number > 0 (got {val!r}).")
+    return num
+
 # 严格白名单五种工业常用金属密度（kg/m^3）与工程上限温度参考（°C）
 WHITELIST_MATERIALS: Dict[str, Dict[str, Any]] = {
     "copper": {
@@ -107,11 +120,28 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
     top_k = int(args.get("top_k", 5))
 
     candidates = records
-    if dn_mm is not None:
-        dn_int = int(round(float(dn_mm)))
+    if dn_mm is not None and dn_mm != "":
+        dn_num = _parse_positive_number(dn_mm, "dn_mm")
+        dn_int = int(round(dn_num))
+        if abs(dn_num - dn_int) > 1e-6:
+            raise ValueError(
+                f"Unsupported dn_mm={dn_mm}. Supported DN sizes: 25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300."
+            )
         filtered = [r for r in records if int(r["dn_mm"]) == dn_int]
-        if filtered:
-            candidates = filtered
+        if not filtered:
+            raise ValueError(
+                f"Unsupported dn_mm={dn_mm}. Supported DN sizes: 25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300."
+            )
+        candidates = filtered
+
+    if od_mm is not None and od_mm != "":
+        _parse_positive_number(od_mm, "od_mm")
+    if pcd_mm is not None and pcd_mm != "":
+        _parse_positive_number(pcd_mm, "pcd_mm")
+    if bolt_count is not None and bolt_count != "":
+        _parse_positive_number(bolt_count, "bolt_count")
+    if hole_mm is not None and hole_mm != "":
+        _parse_positive_number(hole_mm, "hole_mm")
 
     scored: List[Dict[str, Any]] = []
     for rec in candidates:
@@ -320,17 +350,33 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
 
 def _calc_single_coil_core(spec: Dict[str, Any]) -> Dict[str, Any]:
     """纯物理几何核算裸芯理论金属净重与外表面换热面积（零金额估价公式）。"""
-    face_w = float(spec["face_width_mm"])
-    face_h = float(spec["face_height_mm"])
-    rows = int(spec["tube_rows"])
-    tube_pitch = float(spec.get("tube_pitch_mm", 50.0))
-    tube_od = float(spec["tube_od_mm"])
-    tube_wt = float(spec["tube_wall_mm"])
-    fin_od = float(spec["fin_od_mm"])
-    fin_pitch = float(spec["fin_pitch_mm"])
-    fin_thk = float(spec["fin_thickness_mm"])
-    tube_mat_key = str(spec["tube_material"]).strip().lower()
-    fin_mat_key = str(spec["fin_material"]).strip().lower()
+    if not isinstance(spec, dict):
+        raise ValueError("quote specification object is required.")
+    face_w = _parse_positive_number(spec.get("face_width_mm"), "face_width_mm")
+    face_h = _parse_positive_number(spec.get("face_height_mm"), "face_height_mm")
+    rows_raw = _parse_positive_number(spec.get("tube_rows"), "tube_rows")
+    if not rows_raw.is_integer():
+        raise ValueError(f"tube_rows must be a positive integer (got {spec.get('tube_rows')!r}).")
+    rows = int(rows_raw)
+    tube_pitch_val = spec.get("tube_pitch_mm")
+    tube_pitch = _parse_positive_number(tube_pitch_val, "tube_pitch_mm") if (tube_pitch_val is not None and tube_pitch_val != "") else 50.0
+    tube_od = _parse_positive_number(spec.get("tube_od_mm"), "tube_od_mm")
+    tube_wt = _parse_positive_number(spec.get("tube_wall_mm"), "tube_wall_mm")
+    fin_od = _parse_positive_number(spec.get("fin_od_mm"), "fin_od_mm")
+    fpi_val_raw = spec.get("fpi")
+    fin_pitch_raw = spec.get("fin_pitch_mm")
+    if fpi_val_raw is not None and fpi_val_raw != "":
+        fpi_val = _parse_positive_number(fpi_val_raw, "fpi")
+        fin_pitch = (
+            _parse_positive_number(fin_pitch_raw, "fin_pitch_mm")
+            if (fin_pitch_raw is not None and fin_pitch_raw != "")
+            else (25.4 / fpi_val)
+        )
+    else:
+        fin_pitch = _parse_positive_number(fin_pitch_raw, "fin_pitch_mm")
+    fin_thk = _parse_positive_number(spec.get("fin_thickness_mm"), "fin_thickness_mm")
+    tube_mat_key = str(spec.get("tube_material", "")).strip().lower()
+    fin_mat_key = str(spec.get("fin_material", "")).strip().lower()
 
     if tube_mat_key not in WHITELIST_MATERIALS:
         raise ValueError(f"Unsupported tube_material '{tube_mat_key}'. Allowed: {sorted(WHITELIST_MATERIALS.keys())}")
@@ -419,13 +465,11 @@ def tool_audit_coil_quote_weight(args: Dict[str, Any]) -> Dict[str, Any]:
 
 def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
     """基于 Verhoff-Banchero (1974) 关联式核算含硫烟气硫酸酸露点与 09CrCuSb ND 钢常压空预器选材建议。"""
-    so3_ppm = float(args["so3_ppmv"])
-    h2o_pct = float(args["h2o_vol_pct"])
-    pressure_atm = float(args.get("flue_pressure_atm", 1.0))
+    so3_ppm = _parse_positive_number(args.get("so3_ppmv"), "so3_ppmv")
+    h2o_pct = _parse_positive_number(args.get("h2o_vol_pct"), "h2o_vol_pct")
+    pressure_raw = args.get("flue_pressure_atm", 1.0)
+    pressure_atm = _parse_positive_number(1.0 if pressure_raw is None else pressure_raw, "flue_pressure_atm")
     min_wall_c = args.get("min_metal_wall_temp_c")
-
-    if so3_ppm <= 0 or h2o_pct <= 0 or pressure_atm <= 0:
-        raise ValueError("so3_ppmv, h2o_vol_pct, and flue_pressure_atm must all be positive.")
 
     p_h2o_mmhg = (h2o_pct / 100.0) * pressure_atm * 760.0
     p_so3_mmhg = (so3_ppm / 1e6) * pressure_atm * 760.0
@@ -482,18 +526,44 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
 
 def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
     """为无原图按旧件定制替换的工业 AHU/蒸汽烘干机/空冷器盘管生成标准 MOQ 1 工程测绘询盘包。"""
-    a_mm = float(args["a_casing_length_mm"])
-    b_mm = float(args["b_casing_height_mm"])
-    c_mm = float(args["c_casing_depth_mm"])
-    d_mm = float(args["d_connection_center_mm"])
+    a_mm = _parse_positive_number(args.get("a_casing_length_mm"), "a_casing_length_mm")
+    b_mm = _parse_positive_number(args.get("b_casing_height_mm"), "b_casing_height_mm")
+    c_mm = _parse_positive_number(args.get("c_casing_depth_mm"), "c_casing_depth_mm")
+    d_mm = _parse_positive_number(args.get("d_connection_center_mm"), "d_connection_center_mm")
     handing = str(args.get("connection_handing", "RH (facing airflow)")).strip()
     fluid = str(args.get("fluid_medium", "Steam / Chilled Water")).strip()
-    tube_od_mm = float(args.get("tube_od_mm", 15.88))
-    fpi = args.get("fins_per_inch", "8–10 FPI (confirm on site)")
+    tube_od_raw = args.get("tube_od_mm", 15.88)
+    tube_od_mm = _parse_positive_number(15.88 if tube_od_raw is None else tube_od_raw, "tube_od_mm")
+    if "fpi" in args:
+        fpi_num = _parse_positive_number(args.get("fpi"), "fpi")
+        fpi: Any = f"{fpi_num:g} FPI"
+    elif "fins_per_inch" in args and args.get("fins_per_inch") is not None:
+        raw_fpi = args.get("fins_per_inch")
+        if isinstance(raw_fpi, (int, float, bool)):
+            fpi_num = _parse_positive_number(raw_fpi, "fpi")
+            fpi = f"{fpi_num:g} FPI"
+        else:
+            raw_fpi_str = str(raw_fpi).strip()
+            if not raw_fpi_str:
+                raise ValueError("fpi / fins_per_inch must not be empty.")
+            try:
+                parsed_fpi = float(raw_fpi_str)
+            except ValueError:
+                fpi = raw_fpi_str
+            else:
+                if not math.isfinite(parsed_fpi) or parsed_fpi <= 0.0:
+                    raise ValueError(f"fpi must be a finite number > 0 (got {raw_fpi!r}).")
+                fpi = f"{parsed_fpi:g} FPI"
+    else:
+        fpi = "8–10 FPI (confirm on site)"
     tube_mat = str(args.get("tube_material", "316L Stainless Steel")).strip()
     fin_mat = str(args.get("fin_material", "Aluminum or 316L")).strip()
     flange_std = str(args.get("flange_standard", "Verify OD + PCD + Bolt Count with caliper")).strip()
-    qty = int(args.get("quantity", 1))
+    qty_raw = args.get("quantity", 1)
+    qty_num = _parse_positive_number(1 if qty_raw is None else qty_raw, "quantity")
+    if not qty_num.is_integer():
+        raise ValueError(f"quantity must be a positive integer (got {qty_raw!r}).")
+    qty = int(qty_num)
     dest = str(args.get("destination_country", "International Export")).strip()
 
     rfq_text = (
