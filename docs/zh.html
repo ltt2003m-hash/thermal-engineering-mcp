@@ -100,7 +100,7 @@
     </section>
 
     <section class="card">
-      <h2>接入配置示例（Claude Desktop / Cursor / Antigravity）</h2>
+      <h2>接入配置示例（Claude Desktop / Cursor / Antigravity / 本地 Streamable HTTP）</h2>
       <pre><code>{
   "mcpServers": {
     "mazelu-thermal-engineering": {
@@ -109,6 +109,7 @@
     }
   }
 }</code></pre>
+      <p>可选本地 Streamable HTTP 模式：<code>python server.py --http --host 127.0.0.1 --port 8765</code>（提供 <code>POST /mcp</code> 与 <code>GET /health</code>），发现文件：<a href=".well-known/mcp.json">.well-known/mcp.json</a>。</p>
       <p>国内主体：昆山玛泽路机械科技有限公司（91320583MA1MKWGX7C）；出口主体：无锡玛泽路换热科技有限公司（91320211MAE9BLQ11B）。官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a></p>
     </section>
   </main>

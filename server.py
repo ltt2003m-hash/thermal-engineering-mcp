@@ -27,11 +27,21 @@ SERVER_VERSION = "1.0.0"
 PROTOCOL_VERSION = "2024-11-05"
 
 BRAND_EN = "MAZELU Heat Exchange"
+OFFICIAL_PORTAL_ROOT = "https://www.wxjnhr.com/"
 OFFICIAL_SITE = "https://www.wxjnhr.com/en/"
 CONTACT_EMAIL = "sales@wxjnhr.com"
 CONTACT_PHONE = "+86 187 9561 3962"
 WORKSHOP_ADDR = "No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China"
 OS_HUB_ID = "CN2026350XWG1S6"
+
+
+def _contact_metadata() -> Dict[str, str]:
+    """返回统一向后兼容的品牌官网与工程直联附加字段。"""
+    return {
+        "official_site": OFFICIAL_PORTAL_ROOT,
+        "contact_email": CONTACT_EMAIL,
+        "contact_phone": CONTACT_PHONE,
+    }
 
 # 严格白名单五种工业常用金属密度（kg/m^3）与工程上限温度参考（°C）
 WHITELIST_MATERIALS: Dict[str, Dict[str, Any]] = {
@@ -168,6 +178,7 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
             else "https://ltt2003m-hash.github.io/flanges/"
         ),
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
+        **_contact_metadata(),
     }
 
 
@@ -303,6 +314,7 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
         "dxf_content": dxf_content,
         "note": "Save dxf_content directly to a .dxf file and open in AutoCAD, SolidWorks, FreeCAD, or QCAD. Always verify gasket face and mating nozzle before fabrication.",
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
+        **_contact_metadata(),
     }
 
 
@@ -381,6 +393,7 @@ def tool_audit_coil_quote_weight(args: Dict[str, Any]) -> Dict[str, Any]:
         ),
         "online_tool_url": "https://ltt2003m-hash.github.io/heat-exchanger-quote-weight-audit.html",
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
+        **_contact_metadata(),
     }
     if args.get("quote_b"):
         spec_b = _calc_single_coil_core(args["quote_b"])
@@ -463,6 +476,7 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
         "online_calculator_url": "https://ltt2003m-hash.github.io/flue-gas-acid-dew-point-nd-steel-calculator.html",
         "equipment_reference_url": "https://www.wxjnhr.com/en/equipment/fgc.html",
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
+        **_contact_metadata(),
     }
 
 
@@ -521,6 +535,7 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
             "official_site": OFFICIAL_SITE,
             "ahu_coil_page": "https://www.wxjnhr.com/en/equipment/sac.html",
         },
+        **_contact_metadata(),
     }
 
 
@@ -730,5 +745,22 @@ def serve_stdio() -> None:
             sys.stdout.flush()
 
 
-if __name__ == "__main__":
+def main(argv: Optional[List[str]] = None) -> None:
+    """支持默认 STDIO 与可选 --http Streamable HTTP 演示传输模式。"""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--http" in args:
+        import argparse
+        from streamable_http import serve_http
+
+        parser = argparse.ArgumentParser(description="MAZELU Heat Exchange Thermal Engineering MCP Server")
+        parser.add_argument("--http", action="store_true", help="Run local Streamable HTTP server (POST /mcp, GET /health)")
+        parser.add_argument("--host", default="127.0.0.1", help="Bind host (default 127.0.0.1)")
+        parser.add_argument("--port", type=int, default=8765, help="Bind port (default 8765)")
+        parsed = parser.parse_args(args)
+        serve_http(host=parsed.host, port=parsed.port)
+        return
     serve_stdio()
+
+
+if __name__ == "__main__":
+    main()

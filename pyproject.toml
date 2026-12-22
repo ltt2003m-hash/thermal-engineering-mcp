@@ -21,7 +21,8 @@ Repository = "https://github.com/ltt2003m-hash/thermal-engineering-mcp"
 
 [project.scripts]
 mazelu-thermal-mcp = "server:serve_stdio"
+mazelu-thermal-mcp-http = "streamable_http:main"
 
 [tool.setuptools]
-py-modules = ["server"]
+py-modules = ["server", "streamable_http"]
 include-package-data = true

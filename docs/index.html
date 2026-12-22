@@ -7,6 +7,7 @@
   <meta name="description" content="Zero-dependency open-source Model Context Protocol (MCP) server for industrial heat exchangers, DN25-DN300 5-standard flange lookup & 1:1 mm DXF CAD generation, bare-core coil weight audit, and 09CrCuSb ND steel acid dew-point calculation by MAZELU Heat Exchange (Wuxi, China).">
   <link rel="canonical" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/">
   <link rel="alternate" type="text/plain" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/llms.txt">
+  <link rel="alternate" type="application/json" title="MCP Discovery" href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/.well-known/mcp.json">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -103,6 +104,8 @@
         <a class="btn btn-wa" href="https://wa.me/8618795613962">WhatsApp Wuxi Workshop (+86 187 9561 3962)</a>
         <a class="btn" href="mazelu-dn100-5std-overlay.dxf" download>Download DN100 5-Std DXF</a>
         <a class="btn" href="https://ltt2003m-hash.github.io/data/global_flange_dimensions_dn25_dn300_5std.csv" download>Download 60-Row Flange CSV</a>
+        <a class="btn" href=".well-known/mcp.json">MCP Discovery (.well-known/mcp.json)</a>
+        <a class="btn" href="https://www.wxjnhr.com/">Official Portal (wxjnhr.com)</a>
         <a class="btn" href="https://www.wxjnhr.com/en/equipment/sac.html">Custom Replacement Coils (wxjnhr.com)</a>
       </div>
       <p style="font-size:14px;color:#334155;margin-top:12px;">Built for plant engineers searching for a custom replacement AHU coil, laundry dryer steam coil, or air cooler tube bundle without drawings (custom made by sample / field survey, MOQ 1) who need deterministic dimensions rather than LLM guesswork.</p>
@@ -156,9 +159,21 @@
 
     <section class="card">
       <h2>2. One-Minute Setup in Claude Desktop, Cursor, VS Code, or Antigravity</h2>
+      <table>
+        <thead>
+          <tr><th>Client / Mode</th><th>Transport</th><th>Launch Command / Endpoint</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Claude Desktop / Cursor / Antigravity</td><td><code>stdio</code></td><td><code>python /absolute/path/to/thermal-engineering-mcp/server.py</code></td></tr>
+          <tr><td>Official MCP Registry OCI Container</td><td><code>stdio</code></td><td><code>docker run -i --rm ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0</code></td></tr>
+          <tr><td>Local Streamable HTTP (Stdlib)</td><td><code>streamable-http</code></td><td><code>python server.py --http --port 8765</code> (<code>POST /mcp</code>, <code>GET /health</code>)</td></tr>
+        </tbody>
+      </table>
       <pre><code>git clone https://github.com/ltt2003m-hash/thermal-engineering-mcp.git
 cd thermal-engineering-mcp
-python -m pytest tests/test_mcp_server.py -v</code></pre>
+python -m pytest tests/test_mcp_server.py -v
+# Optional local Streamable HTTP mode:
+python server.py --http --host 127.0.0.1 --port 8765</code></pre>
       <pre><code>{
   "mcpServers": {
     "mazelu-thermal-engineering": {

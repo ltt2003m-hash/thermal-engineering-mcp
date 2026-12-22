@@ -5,9 +5,15 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import threading
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 SERVER = ROOT / "server.py"
 
 
@@ -139,6 +145,12 @@ def test_all_five_engineering_tools_end_to_end() -> None:
     assert "MOQ 1" in parsed[14]["rfq_ready_text"]
     assert "sales@wxjnhr.com" in parsed[14]["rfq_ready_text"]
 
+    # 6. Backward-compatible official portal & direct contact metadata across all 5 tools
+    for call_id in (10, 11, 12, 13, 14):
+        assert parsed[call_id]["official_site"] == "https://www.wxjnhr.com/"
+        assert parsed[call_id]["contact_email"] == "sales@wxjnhr.com"
+        assert parsed[call_id]["contact_phone"] == "+86 187 9561 3962"
+
 
 def test_server_manifest_and_dockerfile_mcp_registry_compliance() -> None:
     manifest = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
@@ -158,3 +170,94 @@ def test_server_manifest_and_dockerfile_mcp_registry_compliance() -> None:
 
     dockerfile_text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert 'LABEL io.modelcontextprotocol.server.name="io.github.ltt2003m-hash/thermal-engineering-mcp"' in dockerfile_text
+
+    assert (ROOT / "docs" / ".nojekyll").is_file()
+    mcp_well_known = json.loads((ROOT / "docs" / ".well-known" / "mcp.json").read_text(encoding="utf-8"))
+    assert mcp_well_known["name"] == "io.github.ltt2003m-hash/thermal-engineering-mcp"
+    assert mcp_well_known["official_site"] == "https://www.wxjnhr.com/"
+    assert mcp_well_known["contact_email"] == "sales@wxjnhr.com"
+    assert mcp_well_known["contact_phone"] == "+86 187 9561 3962"
+    assert len(mcp_well_known["tools"]) == 5
+
+    publish_wf = ROOT / ".github" / "workflows" / "publish-mcp.yml"
+    assert publish_wf.is_file()
+    assert "mcp-publisher" in publish_wf.read_text(encoding="utf-8")
+
+
+def _http_json(url: str, method: str = "GET", body: dict | None = None) -> tuple[int, dict | None]:
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if body is not None else {}
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read().decode("utf-8").strip()
+            return resp.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8").strip()
+        return exc.code, (json.loads(raw) if raw else None)
+
+
+def test_streamable_http_endpoints() -> None:
+    from streamable_http import create_http_server
+
+    httpd = create_http_server("127.0.0.1", 0)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        status, health = _http_json(f"{base}/health")
+        assert status == 200 and health is not None
+        assert health["status"] == "ok"
+        assert health["official_site"] == "https://www.wxjnhr.com/"
+        assert health["contact_email"] == "sales@wxjnhr.com"
+        assert health["contact_phone"] == "+86 187 9561 3962"
+        assert len(health["tools"]) == 5
+
+        status_init, resp_init = _http_json(
+            f"{base}/mcp",
+            method="POST",
+            body={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        )
+        assert status_init == 200 and resp_init is not None
+        assert resp_init["result"]["serverInfo"]["name"] == "mazelu-thermal-engineering-mcp"
+
+        status_notif, resp_notif = _http_json(
+            f"{base}/mcp",
+            method="POST",
+            body={"jsonrpc": "2.0", "method": "notifications/initialized"},
+        )
+        assert status_notif == 202 and resp_notif is None
+
+        status_list, resp_list = _http_json(
+            f"{base}/mcp",
+            method="POST",
+            body={"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        )
+        assert status_list == 200 and len(resp_list["result"]["tools"]) == 5
+
+        status_call, resp_call = _http_json(
+            f"{base}/mcp",
+            method="POST",
+            body={
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "calc_flue_gas_acid_dew_point",
+                    "arguments": {"so3_ppmv": 10, "h2o_vol_pct": 8, "min_metal_wall_temp_c": 120},
+                },
+            },
+        )
+        assert status_call == 200 and not resp_call["result"]["isError"]
+        payload = json.loads(resp_call["result"]["content"][0]["text"])
+        assert payload["official_site"] == "https://www.wxjnhr.com/"
+        assert payload["contact_email"] == "sales@wxjnhr.com"
+        assert payload["contact_phone"] == "+86 187 9561 3962"
+
+        status_404, _ = _http_json(f"{base}/unknown")
+        assert status_404 == 404
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)

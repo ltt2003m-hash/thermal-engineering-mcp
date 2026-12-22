@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ltt2003m-hash/thermal-engineering-mcp",
+  "title": "MAZELU Heat Exchange — Thermal Engineering MCP Server",
+  "description": "5-standard flange DXF CAD, coil bare-core weight audit, 09CrCuSb acid dew-point & MOQ-1 RFQ MCP.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.wxjnhr.com/en/",
+  "official_site": "https://www.wxjnhr.com/",
+  "contact_email": "sales@wxjnhr.com",
+  "contact_phone": "+86 187 9561 3962",
+  "workshop": {
+    "name": "MAZELU Heat Exchange Wuxi Hudai Workshop",
+    "address": "No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China",
+    "open_supply_hub_id": "CN2026350XWG1S6"
+  },
+  "repository": {
+    "url": "https://github.com/ltt2003m-hash/thermal-engineering-mcp",
+    "source": "github"
+  },
+  "registry_url": "https://registry.modelcontextprotocol.io/v0/servers?search=thermal-engineering-mcp",
+  "docs_url": "https://ltt2003m-hash.github.io/thermal-engineering-mcp/",
+  "transports": [
+    {
+      "type": "stdio",
+      "status": "active",
+      "command": "python",
+      "args": ["server.py"],
+      "oci_image": "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0"
+    },
+    {
+      "type": "streamable-http",
+      "status": "local_optional",
+      "command": "python",
+      "args": ["server.py", "--http", "--host", "127.0.0.1", "--port", "8765"],
+      "endpoints": {
+        "mcp": "/mcp",
+        "health": "/health"
+      }
+    }
+  ],
+  "tools": [
+    "lookup_five_standard_flange",
+    "generate_flange_dxf",
+    "audit_coil_quote_weight",
+    "calc_flue_gas_acid_dew_point",
+    "build_no_drawing_coil_rfq"
+  ]
+}

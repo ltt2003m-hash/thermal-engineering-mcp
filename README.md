@@ -48,10 +48,19 @@ On the Glama listing page, engineers and developers can:
 ```bash
 git clone https://github.com/ltt2003m-hash/thermal-engineering-mcp.git
 cd thermal-engineering-mcp
+# STDIO JSON-RPC 2.0 (default)
 python server.py
+# Or optional Streamable HTTP local server (POST /mcp & GET /health)
+python server.py --http --host 127.0.0.1 --port 8765
 ```
 
 ### 2. Connect to Claude Desktop / Cursor / Antigravity / VS Code
+
+| Client / Runtime | Transport | Configuration |
+| :--- | :--- | :--- |
+| **Claude Desktop / Cursor / Antigravity** | `stdio` | `"command": "python", "args": ["/path/to/thermal-engineering-mcp/server.py"]` |
+| **Docker / Official MCP Registry OCI** | `stdio` | `docker run -i --rm ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0` |
+| **Local Streamable HTTP (`--http`)** | `http` | `python streamable_http.py --port 8765` (`POST /mcp`, `GET /health`) |
 
 Add the following entry to your MCP client configuration (`claude_desktop_config.json`, `.cursor/mcp.json`, or `mcp_config.json`):
 
@@ -91,8 +100,10 @@ python -m pytest tests/test_mcp_server.py -v
 - **Manufacturing Workshop**: `No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China` (Open Supply Hub ID: `CN2026350XWG1S6`).
 - **Verified Material Whitelist**: TP2 Copper, 304 Stainless Steel, 316L Stainless Steel, 20# Carbon Steel, and `09CrCuSb` ND Steel (paired across 6 verified fin-bonding processes: tension-wound, plate-collar, G-type embedded, extruded bimetallic, HF helical welded, and brazed).
 - **Documentation & Live Web Tools**:
-  - Official Website: https://www.wxjnhr.com/en/
+  - Official Website: https://www.wxjnhr.com/ (English Portal: https://www.wxjnhr.com/en/)
   - Open Thermal Engineering Hub: https://ltt2003m-hash.github.io/
   - Interactive MCP Docs Page: https://ltt2003m-hash.github.io/thermal-engineering-mcp/
+  - MCP Discovery Descriptor: https://ltt2003m-hash.github.io/thermal-engineering-mcp/.well-known/mcp.json
+  - Official MCP Registry Entry: https://registry.modelcontextprotocol.io/v0/servers?search=thermal-engineering-mcp
   - Direct Engineering Desk: `sales@wxjnhr.com` | WhatsApp `+86 187 9561 3962` (https://wa.me/8618795613962)
 - **Scope Notice**: Engineering outputs are intended for industrial air-side coils, custom replacement bundles, and atmospheric (`< 0.1 MPa`) flue-gas air preheaters. `2D Approval Drawing` is provided prior to fabrication; hydrostatic/air-tightness test logs, heat-number MTR, PMI, third-party inspection (SGS/TUV/BV), and ISPM-15 export crating are available per project specification.

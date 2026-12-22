@@ -6,6 +6,6 @@ LABEL org.opencontainers.image.licenses="MIT"
 LABEL io.modelcontextprotocol.server.name="io.github.ltt2003m-hash/thermal-engineering-mcp"
 
 WORKDIR /app
-COPY server.py server.json glama.json CITATION.cff LICENSE README.md ./
+COPY server.py streamable_http.py server.json glama.json CITATION.cff LICENSE README.md ./
 COPY data ./data
 ENTRYPOINT ["python3", "server.py"]
