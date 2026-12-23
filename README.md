@@ -9,6 +9,8 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20stdlib%20only-orange.svg)](#quick-start)
 [![Glama MCP Server](https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp/badges/score.svg)](https://glama.ai/mcp/servers/ltt2003m-hash/thermal-engineering-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ltt2003m-hash-thermal-engineering-mcp-e8e3c675/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ltt2003m-hash-thermal-engineering-mcp-e8e3c675)
+
 ---
 
 ## Why This MCP Server Exists
