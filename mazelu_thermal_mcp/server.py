@@ -609,23 +609,132 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+_READONLY_TOOL_ANNOTATIONS: Dict[str, Any] = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+
+_QUOTE_SPEC_SCHEMA: Dict[str, Any] = {
+    "type": "object",
+    "description": "Geometric and metallurgical specification of one bare finned-tube coil core (all lengths in millimeters).",
+    "required": [
+        "face_width_mm",
+        "face_height_mm",
+        "tube_rows",
+        "tube_od_mm",
+        "tube_wall_mm",
+        "fin_od_mm",
+        "fin_pitch_mm",
+        "fin_thickness_mm",
+        "tube_material",
+        "fin_material",
+    ],
+    "properties": {
+        "face_width_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Active finned tube length across the airflow face in mm (e.g. 1500).",
+        },
+        "face_height_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Active core height perpendicular to tubes in mm (e.g. 1000).",
+        },
+        "tube_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of tube rows deep along the airflow direction (e.g. 4).",
+        },
+        "tube_pitch_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Center-to-center vertical pitch between adjacent tubes in mm (optional; defaults to ~2.1x tube_od_mm).",
+        },
+        "tube_od_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Base tube outside diameter in mm (e.g. 15.88 or 25.0).",
+        },
+        "tube_wall_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Base tube wall thickness in mm (must be strictly less than tube_od_mm / 2, e.g. 1.2 or 2.0).",
+        },
+        "fin_od_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Outer fin tip diameter in mm (must exceed tube_od_mm, e.g. 57.0).",
+        },
+        "fin_pitch_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Center-to-center spacing between adjacent fins in mm (e.g. 3.175 for 8 FPI).",
+        },
+        "fin_thickness_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Single fin strip thickness in mm (e.g. 0.3 or 0.4).",
+        },
+        "tube_material": {
+            "type": "string",
+            "enum": sorted(WHITELIST_MATERIALS.keys()),
+            "description": "Base tube alloy identifier from the 5 verified workshop metals.",
+        },
+        "fin_material": {
+            "type": "string",
+            "enum": sorted(WHITELIST_MATERIALS.keys()),
+            "description": "Fin strip alloy identifier (e.g. aluminum_fin, 316l, 09crcusb_nd).",
+        },
+    },
+}
+
 TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
         "name": "lookup_five_standard_flange",
         "description": (
             "Match industrial heat-exchanger flange dimensions across 5 global standards "
-            "(HG/T 20592-2009 PN16, EN 1092-1 PN16, ANSI B16.5 Class 150, JIS B2220 10K, GOST 33259-2015 PN16 Row 1) "
-            "from DN25 to DN300 using nominal DN or field caliper readings (OD, PCD, bolt count, hole diameter)."
+            "(HG/T 20592-2009 PN16, EN 1092-1:2018 PN16, ANSI B16.5 Class 150, JIS B2220 10K, GOST 33259-2015 PN16 Row 1) "
+            "from DN25 to DN300 using nominal DN or field caliper readings (OD, PCD, bolt count, hole diameter). "
+            "Returns ranked candidates with exact mm deltas and mismatch warnings."
         ),
+        "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
             "properties": {
-                "dn_mm": {"type": "number", "description": "Nominal diameter in mm (25,32,40,50,65,80,100,125,150,200,250,300)."},
-                "od_mm": {"type": "number", "description": "Measured flange outside diameter in mm."},
-                "pcd_mm": {"type": "number", "description": "Measured bolt circle diameter (PCD) in mm."},
-                "bolt_count": {"type": "integer", "description": "Count of bolt holes."},
-                "hole_mm": {"type": "number", "description": "Measured single bolt-hole diameter in mm."},
-                "top_k": {"type": "integer", "description": "Number of ranked standard candidates to return (default 5)."},
+                "dn_mm": {
+                    "type": "integer",
+                    "enum": [25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300],
+                    "description": "Nominal flange bore size in mm (DN25 to DN300).",
+                },
+                "od_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Field caliper measured flange outside diameter (OD) in mm (e.g. 215 for GOST DN100).",
+                },
+                "pcd_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Measured bolt-circle pitch diameter (PCD / BCD) in mm (e.g. 180 or 190.5).",
+                },
+                "bolt_count": {
+                    "type": "integer",
+                    "minimum": 4,
+                    "description": "Total number of bolt holes around the flange (e.g. 4, 8, 12, or 16).",
+                },
+                "hole_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Measured diameter of a single bolt hole in mm (e.g. 18.0 or 19.1).",
+                },
+                "top_k": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "default": 5,
+                    "description": "Maximum number of ranked standard candidates to return (default 5).",
+                },
             },
         },
     },
@@ -633,16 +742,23 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
         "name": "generate_flange_dxf",
         "description": (
             "Generate a true-to-scale 1:1 millimeter AutoCAD R12 (AC1009) 2D ASCII DXF CAD drawing "
-            "for any DN25–DN300 heat-exchanger flange in HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY."
+            "for any DN25-DN300 heat-exchanger flange in HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY."
         ),
+        "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
             "required": ["dn_mm"],
             "properties": {
-                "dn_mm": {"type": "number", "description": "Nominal diameter in mm (25..300)."},
+                "dn_mm": {
+                    "type": "integer",
+                    "enum": [25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300],
+                    "description": "Nominal flange diameter in mm (DN25 to DN300).",
+                },
                 "standard": {
                     "type": "string",
-                    "description": "One of HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY (default EN).",
+                    "enum": ["HG", "EN", "ANSI", "JIS", "GOST", "ALL_5_OVERLAY"],
+                    "default": "EN",
+                    "description": "Target flange standard code or ALL_5_OVERLAY for a 5-standard color-coded comparison overlay.",
                 },
             },
         },
@@ -650,78 +766,145 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
         "name": "audit_coil_quote_weight",
         "description": (
-            "Verify bare finned-tube heat exchanger core theoretical metal net weight (kg) and surface area (m2) "
-            "to detect hidden wall-thinning, row reduction, or fin-pitch widening across competing quotes (pure physics, zero pricing formulas)."
+            "Calculate theoretical bare finned-tube heat exchanger core metal net weight (kg) and external surface area (m2) "
+            "for one quote or side-by-side across two competing quotes to detect wall-thinning, row reduction, or fin-pitch widening."
         ),
+        "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
             "required": ["quote_a"],
             "properties": {
-                "quote_a": {
-                    "type": "object",
-                    "required": [
-                        "face_width_mm", "face_height_mm", "tube_rows", "tube_od_mm",
-                        "tube_wall_mm", "fin_od_mm", "fin_pitch_mm", "fin_thickness_mm",
-                        "tube_material", "fin_material",
-                    ],
-                    "properties": {
-                        "face_width_mm": {"type": "number"},
-                        "face_height_mm": {"type": "number"},
-                        "tube_rows": {"type": "integer"},
-                        "tube_pitch_mm": {"type": "number"},
-                        "tube_od_mm": {"type": "number"},
-                        "tube_wall_mm": {"type": "number"},
-                        "fin_od_mm": {"type": "number"},
-                        "fin_pitch_mm": {"type": "number"},
-                        "fin_thickness_mm": {"type": "number"},
-                        "tube_material": {"type": "string", "enum": sorted(WHITELIST_MATERIALS.keys())},
-                        "fin_material": {"type": "string", "enum": sorted(WHITELIST_MATERIALS.keys())},
-                    },
+                "quote_a": _QUOTE_SPEC_SCHEMA,
+                "quote_b": {
+                    **_QUOTE_SPEC_SCHEMA,
+                    "description": "Optional competing quote core specification using the exact same fields as quote_a for delta audit.",
                 },
-                "quote_b": {"type": "object", "description": "Optional competing quote specification with the same schema as quote_a."},
             },
         },
     },
     {
         "name": "calc_flue_gas_acid_dew_point",
         "description": (
-            "Compute sulfuric acid dew-point temperature (°C) using the Verhoff-Banchero (1974) correlation "
+            "Compute sulfuric acid dew-point temperature (deg C) using the Verhoff-Banchero (1974) correlation "
             "and evaluate 09CrCuSb (ND Steel) suitability for atmospheric (<0.1 MPa) industrial flue-gas air preheaters."
         ),
+        "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
             "required": ["so3_ppmv", "h2o_vol_pct"],
             "properties": {
-                "so3_ppmv": {"type": "number", "description": "Flue-gas SO3 concentration in ppmv (e.g. 20)."},
-                "h2o_vol_pct": {"type": "number", "description": "Flue-gas H2O moisture content in vol% (e.g. 10)."},
-                "flue_pressure_atm": {"type": "number", "description": "Absolute flue pressure in atm (default 1.0)."},
-                "min_metal_wall_temp_c": {"type": "number", "description": "Optional cold-end minimum tube wall temperature in °C."},
+                "so3_ppmv": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Flue-gas SO3 concentration in parts per million by volume (ppmv, e.g. 10 or 20).",
+                },
+                "h2o_vol_pct": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100,
+                    "description": "Flue-gas water vapor moisture content in volume percent (vol%, e.g. 8 or 10).",
+                },
+                "flue_pressure_atm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "default": 1.0,
+                    "description": "Absolute flue-gas static pressure in atm (default 1.0 atm for atmospheric preheaters).",
+                },
+                "min_metal_wall_temp_c": {
+                    "type": "number",
+                    "description": "Optional cold-end minimum tube wall temperature in deg C to compute safety margin against dew point.",
+                },
             },
         },
     },
     {
         "name": "build_no_drawing_coil_rfq",
         "description": (
-            "Assemble a structured MOQ-1 field-survey RFQ specification for custom replacement AHU, steam dryer, "
-            "or industrial cooler coils when original OEM drawings are missing."
+            "Assemble a structured MOQ-1 field-survey RFQ text and measurement verification checklist for custom "
+            "replacement AHU, steam dryer, or industrial air-cooler coils when original OEM drawings are missing."
         ),
+        "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
-            "required": ["a_casing_length_mm", "b_casing_height_mm", "c_casing_depth_mm", "d_connection_center_mm"],
+            "required": [
+                "a_casing_length_mm",
+                "b_casing_height_mm",
+                "c_casing_depth_mm",
+                "d_connection_center_mm",
+            ],
             "properties": {
-                "a_casing_length_mm": {"type": "number"},
-                "b_casing_height_mm": {"type": "number"},
-                "c_casing_depth_mm": {"type": "number"},
-                "d_connection_center_mm": {"type": "number"},
-                "connection_handing": {"type": "string"},
-                "fluid_medium": {"type": "string"},
-                "tube_od_mm": {"type": "number"},
-                "fins_per_inch": {"type": "string"},
-                "tube_material": {"type": "string"},
-                "fin_material": {"type": "string"},
-                "flange_standard": {"type": "string"},
-                "quantity": {"type": "integer"},
-                "destination_country": {"type": "string"},
+                "a_casing_length_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Dimension A: overall casing length along the tube axis in mm (e.g. 1500).",
+                },
+                "b_casing_height_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Dimension B: overall casing face height perpendicular to tubes in mm (e.g. 1000).",
+                },
+                "c_casing_depth_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Dimension C: overall casing depth in the airflow direction in mm (e.g. 220).",
+                },
+                "d_connection_center_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Dimension D: center-to-center spacing between inlet and outlet header connections in mm (e.g. 820).",
+                },
+                "connection_handing": {
+                    "type": "string",
+                    "enum": ["LH", "RH", "LH (Left-Hand facing airflow)", "RH (Right-Hand facing airflow)"],
+                    "default": "LH (Left-Hand facing airflow)",
+                    "description": "Side of the header connections when standing facing the air-entering face (LH or RH).",
+                },
+                "fluid_medium": {
+                    "type": "string",
+                    "default": "Steam / Chilled Water (confirm operating pressure & temp)",
+                    "description": "Tube-side heat transfer medium and operating duty (e.g. 'Saturated steam 0.08 MPa' or 'Chilled water 7/12 C').",
+                },
+                "tube_od_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "default": 15.88,
+                    "description": "Measured bare tube outside diameter in mm (common sizes: 9.52, 12.7, 15.88, 19.05, 25.0).",
+                },
+                "fpi": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Numeric fin density in fins per inch (FPI, e.g. 6-8 for lint-prone dryers, 10-14 for clean AHU).",
+                },
+                "fins_per_inch": {
+                    "type": "string",
+                    "description": "Optional text fin spacing specification if FPI is a range or metric pitch (e.g. '8-10 FPI' or '3.2 mm pitch').",
+                },
+                "tube_material": {
+                    "type": "string",
+                    "default": "316L Stainless Steel",
+                    "description": "Target tube alloy (TP2 Copper, 304 Stainless Steel, 316L Stainless Steel, 20# Carbon Steel, or 09CrCuSb ND Steel).",
+                },
+                "fin_material": {
+                    "type": "string",
+                    "default": "Aluminum or 316L",
+                    "description": "Target fin strip material (e.g. Aluminum 1100, Copper, 304, 316L, or 09CrCuSb ND Steel).",
+                },
+                "flange_standard": {
+                    "type": "string",
+                    "default": "Verify OD + PCD + Bolt Count with caliper",
+                    "description": "Verified nozzle/flange connection standard or threaded/plain-end pipe size (e.g. 'DN100 GOST 33259 PN16 OD=215mm').",
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1,
+                    "description": "Number of replacement coil units requested (MOQ 1 supported).",
+                },
+                "destination_country": {
+                    "type": "string",
+                    "default": "International Export",
+                    "description": "Delivery country or region for export crating (ISPM-15) and shipping scope.",
+                },
             },
         },
     },
