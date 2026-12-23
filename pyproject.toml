@@ -1,18 +1,31 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mazelu-thermal-engineering-mcp"
-version = "1.0.0"
-description = "Zero-dependency STDIO MCP server for DN25-DN300 5-standard flange DXF CAD, bare-core coil quote weight audit, Verhoff-Banchero 09CrCuSb ND steel acid dew point, and MOQ-1 no-drawing coil RFQ building (MAZELU Heat Exchange)."
+version = "1.0.3"
+description = "Zero-dependency STDIO & Streamable HTTP MCP server for DN25-DN300 5-standard flange DXF CAD, bare-core coil quote weight audit, Verhoff-Banchero 09CrCuSb ND steel acid dew point, and MOQ-1 no-drawing coil RFQ building (MAZELU Heat Exchange)."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [
   { name = "MAZELU Heat Exchange (Wuxi Mazelu Heat Exchange Technology Co., Ltd.)", email = "sales@wxjnhr.com" }
 ]
 keywords = ["mcp", "mcp-server", "heat-exchanger", "flange", "dxf", "cad", "hvac", "nd-steel", "thermal-engineering"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Manufacturing",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
 
 [project.urls]
 Homepage = "https://ltt2003m-hash.github.io/thermal-engineering-mcp/"
@@ -20,9 +33,12 @@ Repository = "https://github.com/ltt2003m-hash/thermal-engineering-mcp"
 "Official Manufacturer" = "https://www.wxjnhr.com/en/"
 
 [project.scripts]
-mazelu-thermal-mcp = "server:serve_stdio"
-mazelu-thermal-mcp-http = "streamable_http:main"
+mazelu-thermal-engineering-mcp = "mazelu_thermal_mcp.server:main"
+mazelu-thermal-mcp = "mazelu_thermal_mcp.server:main"
+mazelu-thermal-mcp-http = "mazelu_thermal_mcp.streamable_http:main"
 
-[tool.setuptools]
-py-modules = ["server", "streamable_http"]
-include-package-data = true
+[tool.setuptools.packages.find]
+include = ["mazelu_thermal_mcp*"]
+
+[tool.setuptools.package-data]
+mazelu_thermal_mcp = ["data/*.json"]

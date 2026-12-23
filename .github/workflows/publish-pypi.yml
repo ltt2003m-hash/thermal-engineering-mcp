@@ -1,0 +1,45 @@
+name: Publish to PyPI (OIDC Trusted Publishing)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/mazelu-thermal-engineering-mcp
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test & build dependencies
+        run: pip install pytest build twine
+
+      - name: Run full test suite
+        run: python -m pytest tests/test_mcp_server.py -v
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate package metadata with twine
+        run: twine check dist/*
+
+      - name: Smoke-test installed wheel outside repository tree
+        run: |
+          python -m venv /tmp/pypi-smoke
+          /tmp/pypi-smoke/bin/pip install dist/*.whl
+          cd /tmp
+          printf '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lookup_five_standard_flange","arguments":{"dn_mm":65,"od_mm":185,"pcd_mm":145,"bolt_count":8,"hole_mm":18}}}\n' | /tmp/pypi-smoke/bin/mazelu-thermal-engineering-mcp | python3 -c "import json,sys; r=json.loads(sys.stdin.readline()); p=json.loads(r['result']['content'][0]['text']); assert any('EN 1092-1' in m['standard'] for m in p['matches']); print('PyPI wheel smoke test passed')"
+
+      - name: Publish to PyPI via Trusted Publisher (OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1

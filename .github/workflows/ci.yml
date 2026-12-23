@@ -14,7 +14,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pytest
-        run: pip install pytest
-      - name: Run STDIO JSON-RPC end-to-end tests
+      - name: Install test & build tools
+        run: pip install pytest build
+      - name: Run STDIO & Streamable HTTP end-to-end tests
         run: python -m pytest tests/test_mcp_server.py -v
+      - name: Build wheel/sdist and verify isolated console script with bundled flange data
+        run: |
+          python -m build
+          python -m venv /tmp/mcp-wheel-test
+          /tmp/mcp-wheel-test/bin/pip install dist/*.whl
+          cd /tmp
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"lookup_five_standard_flange","arguments":{"dn_mm":100,"od_mm":215,"pcd_mm":180,"bolt_count":8,"hole_mm":18}}}\n' | /tmp/mcp-wheel-test/bin/mazelu-thermal-engineering-mcp | python3 -c "import json,sys; lines=[json.loads(l) for l in sys.stdin if l.strip()]; assert len(lines)==2; payload=json.loads(lines[1]['result']['content'][0]['text']); assert any('GOST' in r['standard'] for r in payload['matches']); print('Wheel CLI verified OK:', lines[0]['result']['serverInfo'])"

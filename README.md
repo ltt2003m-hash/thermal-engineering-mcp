@@ -62,15 +62,22 @@ Connect any MCP client supporting Streamable HTTP directly to the hosted product
 }
 ```
 
-### 1. Clone and Run Locally (Zero Dependencies)
+### 1. Run via `uvx` / `pip` or Clone Locally (Zero Dependencies)
 
 ```bash
+# Run directly from GitHub via uvx (zero install, zero API key)
+uvx --from git+https://github.com/ltt2003m-hash/thermal-engineering-mcp.git mazelu-thermal-engineering-mcp
+
+# Or install the packaged Python CLI (bundles the 60-record flange JSON dataset)
+pip install git+https://github.com/ltt2003m-hash/thermal-engineering-mcp.git
+mazelu-thermal-engineering-mcp
+# Local Streamable HTTP server:
+mazelu-thermal-mcp-http --host 127.0.0.1 --port 8765
+
+# Or clone and run directly from source
 git clone https://github.com/ltt2003m-hash/thermal-engineering-mcp.git
 cd thermal-engineering-mcp
-# STDIO JSON-RPC 2.0 (default)
 python server.py
-# Or optional Streamable HTTP local server (POST /mcp & GET /health)
-python server.py --http --host 127.0.0.1 --port 8765
 ```
 
 ### 2. Connect to Claude Desktop / Cursor / Antigravity / VS Code
