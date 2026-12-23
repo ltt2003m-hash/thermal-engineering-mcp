@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ltt2003m-hash/thermal-engineering-mcp",
   "title": "MAZELU Heat Exchange — Thermal Engineering MCP Server",
-  "description": "5-standard flange DXF CAD, coil bare-core weight audit, 09CrCuSb acid dew-point & MOQ-1 RFQ MCP.",
+  "description": "MAZELU Heat Exchange: heat exchanger finned tube coil, 5-std flange DXF, <0.1 MPa ND steel MCP.",
   "repository": {
     "url": "https://github.com/ltt2003m-hash/thermal-engineering-mcp",
     "source": "github",

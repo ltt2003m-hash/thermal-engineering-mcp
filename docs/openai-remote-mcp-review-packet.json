@@ -1,0 +1,50 @@
+{
+  "schema_version": "2026-12-23",
+  "target_portal": "https://developers.openai.com/plugins/deploy/app-review",
+  "app_name": "MAZELU Heat Exchange — Thermal Engineering MCP",
+  "provider": "MAZELU Heat Exchange",
+  "legal_entities": {
+    "export": "Wuxi Mazelu Heat Exchange Technology Co., Ltd. (USCC: 91320211MAE9BLQ11B)",
+    "domestic": "Kunshan Mazelu Machinery Technology Co., Ltd. (USCC: 91320583MA1MKWGX7C)"
+  },
+  "mcp_endpoint": "https://mcp.wxjnhr.com/mcp",
+  "health_endpoint": "https://mcp.wxjnhr.com/health",
+  "transport": "streamable-http",
+  "authentication": "none (public read-only deterministic engineering tools, zero API key required)",
+  "website_url": "https://www.wxjnhr.com/en/",
+  "privacy_and_scope_url": "https://www.wxjnhr.com/en/trust.html",
+  "support_email": "sales@wxjnhr.com",
+  "description": "Deterministic industrial heat exchanger engineering tools by MAZELU Heat Exchange: DN25-DN300 5-standard flange caliper lookup (HG/T 20592, EN 1092-1, ANSI B16.5, JIS 10K, GOST 33259), 1:1 mm R12 DXF generation, bare-core coil metal weight audit, Verhoff-Banchero sulfuric acid dew-point calculation for 09CrCuSb ND steel, and MOQ-1 no-drawing coil RFQ builder (<0.1 MPa / EU PED Art. 4(3) SEP).",
+  "tools": [
+    {
+      "name": "lookup_five_standard_flange",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "test_prompt": "Identify a DN100 flange measuring OD 215 mm, PCD 180 mm, 8 holes x 18 mm."
+    },
+    {
+      "name": "generate_flange_dxf",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "test_prompt": "Generate a 1:1 mm AutoCAD R12 DXF for DN100 5-standard overlay."
+    },
+    {
+      "name": "audit_coil_quote_weight",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "test_prompt": "Compare theoretical bare-core metal net weight for a 1500x1000 mm 4-row 316L coil vs 3-row 304 coil."
+    },
+    {
+      "name": "calc_flue_gas_acid_dew_point",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "test_prompt": "Calculate sulfuric acid dew point for 10 ppmv SO3, 8 vol% H2O, and 120 C cold-end wall."
+    },
+    {
+      "name": "build_no_drawing_coil_rfq",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "test_prompt": "Build an atmospheric (<0.1 MPa) MOQ-1 AHU replacement coil RFQ for 900x1650x220x1550 mm LH handing."
+    }
+  ]
+}
