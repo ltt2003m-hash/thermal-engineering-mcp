@@ -164,6 +164,7 @@
           <tr><th>Client / Mode</th><th>Transport</th><th>Launch Command / Endpoint</th></tr>
         </thead>
         <tbody>
+          <tr><td><strong>Zero-Install Hosted Remote MCP (Live)</strong></td><td><code>streamable-http</code></td><td><code>https://mcp.wxjnhr.com/mcp</code> (Health: <code>https://mcp.wxjnhr.com/health</code>)</td></tr>
           <tr><td>Claude Desktop / Cursor / Antigravity</td><td><code>stdio</code></td><td><code>python /absolute/path/to/thermal-engineering-mcp/server.py</code></td></tr>
           <tr><td>Official MCP Registry OCI Container</td><td><code>stdio</code></td><td><code>docker run -i --rm ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0</code></td></tr>
           <tr><td>Local Streamable HTTP (Stdlib)</td><td><code>streamable-http</code></td><td><code>python server.py --http --port 8765</code> (<code>POST /mcp</code>, <code>GET /health</code>)</td></tr>

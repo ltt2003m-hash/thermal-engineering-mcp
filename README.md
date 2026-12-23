@@ -43,6 +43,23 @@ On the Glama listing page, engineers and developers can:
 
 ## Quick Start
 
+### 0. Zero-Install Live Remote MCP (Streamable HTTP — Instant Connect)
+
+Connect any MCP client supporting Streamable HTTP directly to the hosted production endpoint maintained by **MAZELU Heat Exchange** (zero Python/Docker installation, zero API key):
+
+- **MCP Endpoint (`POST`)**: `https://mcp.wxjnhr.com/mcp`
+- **Health Check (`GET`)**: `https://mcp.wxjnhr.com/health`
+
+```json
+{
+  "mcpServers": {
+    "mazelu-thermal-engineering": {
+      "url": "https://mcp.wxjnhr.com/mcp"
+    }
+  }
+}
+```
+
 ### 1. Clone and Run Locally (Zero Dependencies)
 
 ```bash

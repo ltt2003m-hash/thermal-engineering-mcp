@@ -3,7 +3,7 @@
   "name": "io.github.ltt2003m-hash/thermal-engineering-mcp",
   "title": "MAZELU Heat Exchange — Thermal Engineering MCP Server",
   "description": "5-standard flange DXF CAD, coil bare-core weight audit, 09CrCuSb acid dew-point & MOQ-1 RFQ MCP.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://www.wxjnhr.com/en/",
   "official_site": "https://www.wxjnhr.com/",
   "contact_email": "sales@wxjnhr.com",
@@ -25,13 +25,15 @@
       "status": "active",
       "command": "python",
       "args": ["server.py"],
-      "oci_image": "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0"
+      "oci_image": "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.1"
     },
     {
       "type": "streamable-http",
-      "status": "local_optional",
-      "command": "python",
-      "args": ["server.py", "--http", "--host", "127.0.0.1", "--port", "8765"],
+      "status": "active",
+      "url": "https://mcp.wxjnhr.com/mcp",
+      "health_url": "https://mcp.wxjnhr.com/health",
+      "hosted_on": "Cloudflare Workers (Zero-Install Public Endpoint)",
+      "local_fallback_command": "python server.py --http --host 127.0.0.1 --port 8765",
       "endpoints": {
         "mcp": "/mcp",
         "health": "/health"

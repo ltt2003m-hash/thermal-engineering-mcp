@@ -8,15 +8,21 @@
     "source": "github",
     "id": "1506503072"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://www.wxjnhr.com/en/",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0",
+      "identifier": "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.1",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.wxjnhr.com/mcp"
     }
   ]
 }

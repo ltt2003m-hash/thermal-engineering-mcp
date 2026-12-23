@@ -164,9 +164,12 @@ def test_server_manifest_and_dockerfile_mcp_registry_compliance() -> None:
         assert forbidden_key not in manifest
     oci_pkgs = [p for p in manifest.get("packages", []) if p.get("registryType") == "oci"]
     assert len(oci_pkgs) == 1
-    assert oci_pkgs[0]["identifier"] == "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.0"
+    assert oci_pkgs[0]["identifier"] == "ghcr.io/ltt2003m-hash/thermal-engineering-mcp:1.0.1"
     assert oci_pkgs[0]["transport"] == {"type": "stdio"}
     assert "version" not in oci_pkgs[0]
+    assert manifest.get("remotes") == [
+        {"type": "streamable-http", "url": "https://mcp.wxjnhr.com/mcp"}
+    ]
 
     dockerfile_text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert 'LABEL io.modelcontextprotocol.server.name="io.github.ltt2003m-hash/thermal-engineering-mcp"' in dockerfile_text
