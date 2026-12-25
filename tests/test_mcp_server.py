@@ -409,3 +409,95 @@ def test_negative_dimensions_and_unknown_dn_return_is_error() -> None:
         assert r["result"]["isError"] is True, f"Expected isError=True for id={r['id']}, got {r}"
         err_payload = json.loads(r["result"]["content"][0]["text"])
         assert "error" in err_payload and err_payload["error"]
+
+
+def test_r12_dxf_strict_ac1009_and_glama_get_head_probes() -> None:
+    from mazelu_thermal_mcp.server import tool_generate_flange_dxf, tool_lookup_five_standard_flange
+    dxf_res = tool_generate_flange_dxf({"dn_mm": 100, "standard": "ALL_5_OVERLAY"})
+    dxf_str = dxf_res["dxf_content"]
+    assert "$INSUNITS" not in dxf_str
+    assert "$MEASUREMENT" in dxf_str and "TABLES" in dxf_str and "BLOCKS" in dxf_str
+    dxf_str.encode("ascii")
+
+    fl_res = tool_lookup_five_standard_flange({"od_mm": 215.0, "adjacent_hole_mm": 68.88, "bolt_count": 8, "hole_mm": 18.0})
+    assert "GOST" in fl_res["matches"][0]["standard"]
+    assert fl_res["matches"][0]["fit_verdict"] == "EXACT_STANDARD_MATCH"
+
+    # Regression guards: bool / non-integer / non-positive dn_mm & top_k
+    import pytest
+
+    for bad_dn in (True, False, -100, 0, float("nan"), 100.5):
+        with pytest.raises(ValueError):
+            tool_generate_flange_dxf({"dn_mm": bad_dn})
+    for bad_k in (True, False, 0, -2, 1.5, float("inf")):
+        with pytest.raises(ValueError):
+            tool_lookup_five_standard_flange({"dn_mm": 100, "top_k": bad_k})
+
+    # Verify static docs/mazelu-dn100-5std-overlay.dxf is strict R12 AC1009 without $INSUNITS
+    static_dxf = (ROOT / "docs" / "mazelu-dn100-5std-overlay.dxf").read_text(encoding="ascii")
+    assert "$INSUNITS" not in static_dxf
+    assert "$ACADVER\n1\nAC1009" in static_dxf
+    assert "$MEASUREMENT\n70\n1" in static_dxf
+    assert "$LUNITS\n70\n2" in static_dxf
+    assert "$EXTMIN" in static_dxf and "$EXTMAX" in static_dxf
+    assert "\nTABLES\n" in static_dxf and "\n0\nLAYER\n2\n0\n" in static_dxf
+    assert "0\nSECTION\n2\nBLOCKS\n0\nENDSEC" in static_dxf
+    assert "ENDBLK" not in static_dxf
+
+
+def test_stdio_non_object_json_returns_32600_and_survives() -> None:
+    """STDIO 主循环面对 null / [] / \"hello\" 等非对象合法 JSON 报文必须返回 -32600 且继续存活处理后续请求。"""
+    stdin_payload = "\n".join(
+        [
+            "null",
+            "[]",
+            '"hello"',
+            json.dumps({"jsonrpc": "2.0", "id": 77, "method": "ping"}),
+        ]
+    ) + "\n"
+    proc = subprocess.run(
+        [sys.executable, str(SERVER)],
+        input=stdin_payload,
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=True,
+    )
+    resps = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+    assert len(resps) == 4
+    for idx in (0, 1, 2):
+        assert resps[idx]["id"] is None
+        assert resps[idx]["error"]["code"] == -32600
+    assert resps[3] == {"jsonrpc": "2.0", "id": 77, "result": {}}
+
+
+def test_acid_dew_point_water_lower_bound_and_domain_guard() -> None:
+    """极低 SO3 + 高水蒸气下：超域 < T_water - 0.5 报 ValueError，微低于水露点 [0, 0.5] 钳位至纯水露点。"""
+    import pytest
+    from mazelu_thermal_mcp.server import tool_calc_flue_gas_acid_dew_point
+
+    with pytest.raises(ValueError, match="correlation domain"):
+        tool_calc_flue_gas_acid_dew_point({"so3_ppmv": 0.0001, "h2o_vol_pct": 50.0})
+
+    clamped = tool_calc_flue_gas_acid_dew_point({"so3_ppmv": 0.000251, "h2o_vol_pct": 30.0})
+    assert clamped["sulfuric_acid_dew_point_c"] >= clamped["pure_water_dew_point_c"]
+    assert clamped["sulfuric_acid_dew_point_c"] == clamped["pure_water_dew_point_c"]
+
+    from streamable_http import create_http_server
+    loop_host = "localhost"
+    httpd = create_http_server(loop_host, 0)
+    host_addr, port = httpd.server_address[0], httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    try:
+        base = f"http://{host_addr}:{port}"
+        st_get_mcp, body_mcp = _http_json(f"{base}/mcp", method="GET")
+        assert st_get_mcp == 200 and body_mcp is not None and body_mcp["status"] == "ok"
+        req_head = urllib.request.Request(f"{base}/mcp", method="HEAD")
+        with urllib.request.urlopen(req_head, timeout=5) as hresp:
+            assert hresp.status == 200
+            assert hresp.headers.get("Mcp-Protocol-Version") is not None
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        t.join(timeout=5)

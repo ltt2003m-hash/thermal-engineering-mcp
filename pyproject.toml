@@ -42,3 +42,6 @@ include = ["mazelu_thermal_mcp*"]
 
 [tool.setuptools.package-data]
 mazelu_thermal_mcp = ["data/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

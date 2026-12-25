@@ -115,9 +115,17 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
     dn_mm = args.get("dn_mm")
     od_mm = args.get("od_mm")
     pcd_mm = args.get("pcd_mm")
+    adjacent_hole_mm = args.get("adjacent_hole_mm")
     bolt_count = args.get("bolt_count")
     hole_mm = args.get("hole_mm")
-    top_k = int(args.get("top_k", 5))
+    top_k_raw = args.get("top_k", 5)
+    if top_k_raw is None or top_k_raw == "":
+        top_k = 5
+    else:
+        top_k_num = _parse_positive_number(top_k_raw, "top_k")
+        if not top_k_num.is_integer():
+            raise ValueError(f"top_k must be a positive integer (got {top_k_raw!r}).")
+        top_k = int(top_k_num)
 
     candidates = records
     if dn_mm is not None and dn_mm != "":
@@ -134,14 +142,22 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
             )
         candidates = filtered
 
-    if od_mm is not None and od_mm != "":
-        _parse_positive_number(od_mm, "od_mm")
-    if pcd_mm is not None and pcd_mm != "":
-        _parse_positive_number(pcd_mm, "pcd_mm")
+    od_mm = _parse_positive_number(od_mm, "od_mm") if (od_mm is not None and od_mm != "") else None
+    pcd_mm = _parse_positive_number(pcd_mm, "pcd_mm") if (pcd_mm is not None and pcd_mm != "") else None
     if bolt_count is not None and bolt_count != "":
-        _parse_positive_number(bolt_count, "bolt_count")
-    if hole_mm is not None and hole_mm != "":
-        _parse_positive_number(hole_mm, "hole_mm")
+        bc_num = _parse_positive_number(bolt_count, "bolt_count")
+        if not bc_num.is_integer():
+            raise ValueError(f"bolt_count must be a positive integer (got {bolt_count!r}).")
+        bolt_count = int(bc_num)
+    else:
+        bolt_count = None
+    hole_mm = _parse_positive_number(hole_mm, "hole_mm") if (hole_mm is not None and hole_mm != "") else None
+    if adjacent_hole_mm is not None and adjacent_hole_mm != "":
+        adj_val = _parse_positive_number(adjacent_hole_mm, "adjacent_hole_mm")
+        if bolt_count is None or bolt_count < 3:
+            raise ValueError("bolt_count (>= 3) is required when computing PCD from adjacent_hole_mm.")
+        if pcd_mm is None:
+            pcd_mm = round(adj_val / math.sin(math.pi / bolt_count), 2)
 
     scored: List[Dict[str, Any]] = []
     for rec in candidates:
@@ -254,7 +270,10 @@ def _dxf_text(x: float, y: float, height: float, text: str, layer: str, color: i
 
 def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
     """生成 AutoCAD R12 (AC1009) 1:1 真实毫米比例的 2D ASCII DXF 法兰矢量图纸。"""
-    dn_mm = int(round(float(args["dn_mm"])))
+    dn_val = _parse_positive_number(args.get("dn_mm"), "dn_mm")
+    dn_mm = int(round(dn_val))
+    if abs(dn_val - dn_mm) > 1e-6:
+        raise ValueError(f"Unsupported DN={args.get('dn_mm')}. Supported: 25,32,40,50,65,80,100,125,150,200,250,300.")
     std_filter = str(args.get("standard", "EN")).strip().upper()
     records = [r for r in load_flange_records() if int(r["dn_mm"]) == dn_mm]
     if not records:
@@ -319,13 +338,56 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
         )
     )
 
+    half_ext = max_od * 0.72
+    layer_defs = [
+        ("0", 7, "CONTINUOUS"),
+        ("CENTERLINES", 8, "DASHDOT"),
+        ("NOMINAL_BORE", 8, "CONTINUOUS"),
+        ("ANNOTATIONS", 7, "CONTINUOUS"),
+    ]
+    seen_layers = {ld[0] for ld in layer_defs}
+    for row_s in summary_rows:
+        base_l = row_s["layer"]
+        c_val = color_map.get(base_l.replace("FLANGE_", ""), 7)
+        for sub_l, lt in ((base_l, "CONTINUOUS"), (f"{base_l}_PCD", "DASHDOT"), (f"{base_l}_HOLES", "CONTINUOUS")):
+            if sub_l not in seen_layers:
+                layer_defs.append((sub_l, c_val, lt))
+                seen_layers.add(sub_l)
+
+    table_lines: List[str] = [
+        "0", "SECTION", "2", "TABLES",
+        "0", "TABLE", "2", "LTYPE", "70", "2",
+        "0", "LTYPE", "2", "CONTINUOUS", "70", "0", "3", "Solid line", "72", "65", "73", "0", "40", "0.0",
+        "0", "LTYPE", "2", "DASHDOT", "70", "0", "3", "Center line", "72", "65", "73", "4", "40", "18.0",
+        "49", "10.0", "49", "-3.0", "49", "2.0", "49", "-3.0",
+        "0", "ENDTAB",
+        "0", "TABLE", "2", "LAYER", "70", str(len(layer_defs)),
+    ]
+    for l_name, l_col, l_type in layer_defs:
+        table_lines.extend(["0", "LAYER", "2", l_name, "70", "0", "62", str(l_col), "6", l_type])
+    table_lines.extend(["0", "ENDTAB", "0", "ENDSEC"])
+
     lines = [
         "0", "SECTION",
         "2", "HEADER",
         "9", "$ACADVER",
         "1", "AC1009",
-        "9", "$INSUNITS",
-        "70", "4",
+        "9", "$MEASUREMENT",
+        "70", "1",
+        "9", "$LUNITS",
+        "70", "2",
+        "9", "$EXTMIN",
+        "10", f"{-half_ext:.3f}",
+        "20", f"{-half_ext:.3f}",
+        "30", "0.0",
+        "9", "$EXTMAX",
+        "10", f"{half_ext:.3f}",
+        "20", f"{half_ext:.3f}",
+        "30", "0.0",
+        "0", "ENDSEC",
+        *table_lines,
+        "0", "SECTION",
+        "2", "BLOCKS",
         "0", "ENDSEC",
         "0", "SECTION",
         "2", "ENTITIES",
@@ -385,7 +447,7 @@ def _calc_single_coil_core(spec: Dict[str, Any]) -> Dict[str, Any]:
     if tube_wt * 2.0 >= tube_od or fin_od <= tube_od or fin_pitch <= fin_thk:
         raise ValueError("Invalid tube or fin geometry: ensure tube_od > 2*wall, fin_od > tube_od, fin_pitch > fin_thickness.")
 
-    tubes_per_row = max(1, int(round(face_h / tube_pitch)))
+    tubes_per_row = max(1, int(math.floor((face_h + 1e-6) / tube_pitch)))
     total_tubes = rows * tubes_per_row
     tube_len_m = face_w / 1000.0
     total_tube_len_m = total_tubes * tube_len_m
@@ -415,16 +477,61 @@ def _calc_single_coil_core(spec: Dict[str, Any]) -> Dict[str, Any]:
     fin_sides_area_m2 = total_fins * (2.0 * fin_ring_area_m2 + math.pi * fin_od_m * fin_thk_m)
     total_area_m2 = exposed_tube_area_m2 + fin_sides_area_m2
 
+    pt_m = tube_pitch / 1000.0
+    h_m = face_h / 1000.0
+    depth_m = max(0.12, rows * pt_m * 0.866 + 0.08)
+    ubend_allowance_kg = total_tubes * (0.050 + 0.85 * math.pi * (pt_m / 2.0)) * tube_cross_m2 * tube_rho + fin_mass_kg * 0.035
+    endplates_m2 = 2.0 * (h_m + 0.08) * depth_m
+    channels_m2 = 2.0 * tube_len_m * (depth_m + 0.06)
+    bare_total = tube_mass_kg + fin_mass_kg
+    est_min_kg = bare_total + ubend_allowance_kg + (endplates_m2 * 0.0020 + channels_m2 * 0.0015) * 7850.0 + 2.0 * h_m * (4.5 + 0.9 * rows) + 3.8
+    est_max_kg = bare_total + ubend_allowance_kg * 1.15 + (endplates_m2 * 0.0025 + channels_m2 * 0.0020) * 7850.0 + 2.0 * h_m * (6.8 + 1.3 * rows) + 7.5
+
+    pt_eff = max(pt_m, od_m * 1.05)
+    eff_span_m = max(0.0, min(fin_od_m, pt_eff) - od_m)
+    sigma = max(0.12, 1.0 - (od_m / pt_eff) - (eff_span_m / pt_eff) * (fin_thk_m / fin_pitch_m))
+    u_max = 2.8 / sigma
+    re_d = max(100.0, 1.127 * u_max * od_m / 1.91e-5)
+    hf_m = (fin_od_m - od_m) / 2.0
+    sf_m = fin_pitch_m - fin_thk_m
+    h_air = (0.134 * (re_d ** 0.681) * (0.71 ** (1.0 / 3.0)) * ((sf_m / hf_m) ** 0.2) * ((sf_m / fin_thk_m) ** 0.1134)) * 0.0271 / od_m
+    k_fin = WHITELIST_MATERIALS[fin_mat_key]["k_w_mk"]
+    k_tube = WHITELIST_MATERIALS[tube_mat_key]["k_w_mk"]
+    m_fin = math.sqrt(max(1e-9, 2.0 * h_air / (k_fin * fin_thk_m)))
+    phi = (fin_od_m / od_m - 1.0) * (1.0 + 0.35 * math.log(fin_od_m / od_m))
+    m_ro_phi = m_fin * (od_m / 2.0) * phi
+    eta_f = math.tanh(m_ro_phi) / m_ro_phi if m_ro_phi > 1e-6 else 1.0
+    eta_o = 1.0 - (fin_sides_area_m2 / total_area_m2) * (1.0 - eta_f)
+    fin_ratio = total_area_m2 / (math.pi * od_m * total_tube_len_m)
+    r_wall = (od_m * math.log(od_m / id_m)) / (2.0 * k_tube)
+    u_ext = 1.0 / ((1.0 / (eta_o * h_air)) + 1.8e-4 + fin_ratio * (3.5e-5 + r_wall + (od_m / id_m) * (0.9e-4 + 1.0 / 4500.0)))
+    dp_air_pa = rows * 18.93 * (re_d ** -0.316) * ((pt_eff / od_m) ** -0.927) * 1.127 * (u_max ** 2)
+
     return {
         "tube_material": WHITELIST_MATERIALS[tube_mat_key]["label"],
         "fin_material": WHITELIST_MATERIALS[fin_mat_key]["label"],
         "tubes_per_row": tubes_per_row,
         "total_tubes": total_tubes,
+        "equivalent_fpi": round(25.4 / fin_pitch, 2),
         "total_tube_length_m": round(total_tube_len_m, 2),
         "theoretical_surface_area_m2": round(total_area_m2, 2),
         "bare_tube_mass_kg": round(tube_mass_kg, 2),
         "fin_mass_kg": round(fin_mass_kg, 2),
-        "bare_core_total_mass_kg": round(tube_mass_kg + fin_mass_kg, 2),
+        "bare_core_total_mass_kg": round(bare_total, 2),
+        "collar_and_ubend_allowance_kg": round(ubend_allowance_kg, 2),
+        "assembled_unit_estimated_kg_range": [round(est_min_kg, 1), round(est_max_kg, 1)],
+        "fin_efficiency_pct": round(eta_f * 100.0, 1),
+        "overall_u_ext_at_2p8ms_w_m2k": round(u_ext, 2),
+        "thermal_conductance_ua_kw_k": round((u_ext * total_area_m2) / 1000.0, 3),
+        "estimated_air_dp_at_2p8ms_pa": round(dp_air_pa, 1),
+        "shopfloor_cutlist": {
+            "straight_tube_saw_cut_mm": round(face_w + 37.0, 1),
+            "straight_tube_qty_pcs": total_tubes,
+            "raw_6m_mill_bars_needed": math.ceil(total_tubes / max(1, int(6003.0 // (face_w + 40.0)))) if face_w <= 5960.0 else math.ceil((total_tubes * (face_w + 37.0)) / 6000.0),
+            "return_180deg_ubend_qty": max(0, total_tubes - tubes_per_row),
+            "header_feed_stubs_qty": 2 * tubes_per_row,
+            "hydrotest_strength_mpa_g": 0.60,
+        },
     }
 
 
@@ -470,6 +577,7 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
     pressure_raw = args.get("flue_pressure_atm", 1.0)
     pressure_atm = _parse_positive_number(1.0 if pressure_raw is None else pressure_raw, "flue_pressure_atm")
     min_wall_c = args.get("min_metal_wall_temp_c")
+    hcl_raw = args.get("hcl_ppmv")
 
     p_h2o_mmhg = (h2o_pct / 100.0) * pressure_atm * 760.0
     p_so3_mmhg = (so3_ppm / 1e6) * pressure_atm * 760.0
@@ -481,8 +589,35 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
         - 0.0000858 * math.log(p_so3_mmhg)
         + 0.0000062 * math.log(p_h2o_mmhg) * math.log(p_so3_mmhg)
     )
+    if h2o_pct >= 100.0 or so3_ppm > 10000.0 or inv_t_k <= 0:
+        raise ValueError("Require 0 < h2o_vol_pct < 100 and 0 < so3_ppmv <= 10000.")
     t_dp_k = 1.0 / inv_t_k
     t_dp_c = t_dp_k - 273.15
+    p_h2o_bar = (h2o_pct / 100.0) * pressure_atm * 1.01325
+    p_so3_bar = (so3_ppm / 1e6) * pressure_atm * 1.01325
+    t_okkes_c = 203.25 + 27.6 * math.log10(p_h2o_bar) + 10.83 * math.log10(p_so3_bar) + 1.06 * (max(1e-6, math.log10(p_so3_bar) + 8.0) ** 2.19)
+    t_zn_c = 150.0 + 11.664 * math.log(p_so3_mmhg) + 8.1328 * math.log(p_h2o_mmhg) - 0.383226 * math.log(p_so3_mmhg) * math.log(p_h2o_mmhg)
+    ln_rw = math.log(max(1e-9, (h2o_pct / 100.0) * pressure_atm * 101.325) / 0.61121)
+    t_water_dp_c = (243.04 * ln_rw) / (17.625 - ln_rw)
+
+    if t_dp_c < t_water_dp_c - 0.5:
+        raise ValueError(
+            f"Inputs (so3_ppmv={so3_ppm}, h2o_vol_pct={h2o_pct}) fall outside the valid Verhoff-Banchero "
+            f"correlation domain (T_vb={t_dp_c:.2f} C < T_water_dp={t_water_dp_c:.2f} C - 0.5 C)."
+        )
+    if t_dp_c < t_water_dp_c:
+        t_dp_c = t_water_dp_c
+    t_hcl_dp_c: Optional[float] = None
+    if hcl_raw is not None and hcl_raw != "":
+        if isinstance(hcl_raw, bool) or not math.isfinite(float(hcl_raw)) or float(hcl_raw) < 0.0:
+            raise ValueError(f"hcl_ppmv must be a finite number >= 0 (got {hcl_raw!r}).")
+        if float(hcl_raw) > 0.0:
+            hcl_val = _parse_positive_number(hcl_raw, "hcl_ppmv")
+            p_hcl_mmhg = (hcl_val / 1e6) * pressure_atm * 760.0
+            inv_hcl = 3.7368 - 0.1591 * math.log(p_h2o_mmhg) - 0.0326 * math.log(p_hcl_mmhg) + 0.00269 * math.log(p_h2o_mmhg) * math.log(p_hcl_mmhg)
+            if inv_hcl <= 0.0:
+                raise ValueError("HCl dew-point correlation diverged; check hcl_ppmv input.")
+            t_hcl_dp_c = round(max(t_water_dp_c, (1000.0 / inv_hcl) - 273.15), 1)
 
     recommended_safe_wall_c = t_dp_c + 15.0
     risk_level = "EVALUATE_WALL_TEMP"
@@ -492,8 +627,11 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
         "outperforms 20# carbon steel and 304 stainless steel under condensing sulfuric acid dew-point duty."
     )
     wall_margin_c: Optional[float] = None
-    if min_wall_c is not None:
-        wall_margin_c = round(float(min_wall_c) - t_dp_c, 2)
+    if min_wall_c is not None and min_wall_c != "":
+        if isinstance(min_wall_c, bool) or not math.isfinite(float(min_wall_c)):
+            raise ValueError(f"min_metal_wall_temp_c must be a finite number (got {min_wall_c!r}).")
+        min_wall_val = float(min_wall_c)
+        wall_margin_c = round(min_wall_val - t_dp_c, 2)
         if wall_margin_c < 0:
             risk_level = "ACTIVE_ACID_CONDENSATION_ZONE — USE_09CRCUSB_ND_STEEL"
         elif wall_margin_c < 15.0:
@@ -509,6 +647,10 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
             "min_metal_wall_temp_c": min_wall_c,
         },
         "sulfuric_acid_dew_point_c": round(t_dp_c, 1),
+        "okkes_1987_dew_point_c": round(t_okkes_c, 1),
+        "zarenezhad_2009_dew_point_c": round(t_zn_c, 1),
+        "pure_water_dew_point_c": round(t_water_dp_c, 1),
+        "hcl_kiang_1981_dew_point_c": t_hcl_dp_c,
         "recommended_min_metal_wall_c": round(recommended_safe_wall_c, 1),
         "wall_margin_c": wall_margin_c,
         "corrosion_risk_verdict": risk_level,
@@ -522,6 +664,47 @@ def tool_calc_flue_gas_acid_dew_point(args: Dict[str, Any]) -> Dict[str, Any]:
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
         **_contact_metadata(),
     }
+
+
+
+def _build_coil_envelope_r12_dxf(a_mm: float, b_mm: float, c_mm: float, d_mm: float, handing: str, od_mm: float) -> str:
+    is_rh = handing.upper().startswith("RH")
+    side_x0 = a_mm + 180.0
+    ext_x = side_x0 + c_mm + 120.0
+    ext_y = b_mm + 100.0
+    hdr = [
+        "0", "SECTION", "2", "HEADER",
+        "9", "$ACADVER", "1", "AC1009",
+        "9", "$MEASUREMENT", "70", "1",
+        "9", "$LUNITS", "70", "2",
+        "9", "$EXTMIN", "10", "-130.000", "20", "-110.000", "30", "0.0",
+        "9", "$EXTMAX", "10", f"{ext_x:.3f}", "20", f"{ext_y:.3f}", "30", "0.0",
+        "0", "ENDSEC",
+        "0", "SECTION", "2", "TABLES",
+        "0", "TABLE", "2", "LTYPE", "70", "1",
+        "0", "LTYPE", "2", "CONTINUOUS", "70", "0", "3", "Solid", "72", "65", "73", "0", "40", "0.0",
+        "0", "ENDTAB",
+        "0", "TABLE", "2", "LAYER", "70", "4",
+        "0", "LAYER", "2", "0", "70", "0", "62", "7", "6", "CONTINUOUS",
+        "0", "LAYER", "2", "CASING", "70", "0", "62", "7", "6", "CONTINUOUS",
+        "0", "LAYER", "2", "NOZZLES", "70", "0", "62", "3", "6", "CONTINUOUS",
+        "0", "LAYER", "2", "ANNOTATIONS", "70", "0", "62", "7", "6", "CONTINUOUS",
+        "0", "ENDTAB", "0", "ENDSEC",
+        "0", "SECTION", "2", "BLOCKS", "0", "ENDSEC",
+        "0", "SECTION", "2", "ENTITIES",
+    ]
+    ents: List[str] = []
+    for x1, y1, x2, y2 in ((0, 0, a_mm, 0), (a_mm, 0, a_mm, b_mm), (a_mm, b_mm, 0, b_mm), (0, b_mm, 0, 0),
+                           (side_x0, 0, side_x0 + c_mm, 0), (side_x0 + c_mm, 0, side_x0 + c_mm, b_mm),
+                           (side_x0 + c_mm, b_mm, side_x0, b_mm), (side_x0, b_mm, side_x0, 0)):
+        ents.extend(_dxf_line(float(x1), float(y1), float(x2), float(y2), "CASING", 7))
+    ny1 = max(25.0, (b_mm - min(d_mm, b_mm * 0.85)) / 2.0)
+    ny2 = min(b_mm - 25.0, ny1 + d_mm)
+    nx = a_mm + 45.0 if is_rh else -45.0
+    ents.extend(_dxf_circle(nx, ny1, max(12.0, od_mm), "NOZZLES", 3))
+    ents.extend(_dxf_circle(nx, ny2, max(12.0, od_mm), "NOZZLES", 3))
+    ents.extend(_dxf_text(0.0, -45.0, 14.0, f"MAZELU Heat Exchange 1:1 R12 GA | A={a_mm:g}xB={b_mm:g}xC={c_mm:g} D={d_mm:g}mm ({'RH' if is_rh else 'LH'})", "ANNOTATIONS", 7))
+    return "\n".join([*hdr, *ents, "0", "ENDSEC", "0", "EOF"]) + "\n"
 
 
 def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -580,8 +763,12 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
         f"and ISPM-15 export crating to be specified per project requirements.\n"
     )
 
+    extra_dxf: Dict[str, Any] = {}
+    if bool(args.get("include_approval_dxf_r12")):
+        extra_dxf["approval_envelope_dxf_r12"] = _build_coil_envelope_r12_dxf(a_mm, b_mm, c_mm, d_mm, handing, tube_od_mm)
     return {
         "rfq_ready_text": rfq_text,
+        **extra_dxf,
         "survey_checklist": [
             "Confirm LH vs RH connection handing while standing facing the airflow inlet.",
             "Measure A (casing length), B (casing height), C (casing depth), and D (header nozzle center-to-center).",
@@ -718,6 +905,11 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "exclusiveMinimum": 0,
                     "description": "Measured bolt-circle pitch diameter (PCD / BCD) in mm (e.g. 180 or 190.5).",
                 },
+                "adjacent_hole_mm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Optional center-to-center chord distance between two adjacent bolt holes in mm when the pipe blocks diagonal caliper measurement; requires bolt_count.",
+                },
                 "bolt_count": {
                     "type": "integer",
                     "minimum": 4,
@@ -814,6 +1006,11 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "type": "number",
                     "description": "Optional cold-end minimum tube wall temperature in deg C to compute safety margin against dew point.",
                 },
+                "hcl_ppmv": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Optional flue-gas HCl concentration in ppmv (Kiang 1981 hydrochloric acid dew-point check; condensing HCl attacks both ND steel and stainless steel).",
+                },
             },
         },
     },
@@ -905,6 +1102,11 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                     "default": "International Export",
                     "description": "Delivery country or region for export crating (ISPM-15) and shipping scope.",
                 },
+                "include_approval_dxf_r12": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "When true, includes a 1:1 mm AutoCAD R12 (AC1009) 2D coil envelope approval drawing DXF string.",
+                },
             },
         },
     },
@@ -919,11 +1121,24 @@ TOOL_HANDLERS = {
 }
 
 
-def handle_jsonrpc_request(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def handle_jsonrpc_request(msg: Any) -> Optional[Dict[str, Any]]:
     """处理单条 MCP JSON-RPC 2.0 请求消息并返回响应对象（通知消息返回 None）。"""
+    if not isinstance(msg, dict):
+        return {
+            "jsonrpc": "2.0",
+            "id": None,
+            "error": {"code": -32600, "message": "Invalid Request: JSON-RPC message must be a JSON object."},
+        }
     method = msg.get("method")
     req_id = msg.get("id")
-    params = msg.get("params") or {}
+    raw_params = msg.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "error": {"code": -32602, "message": "Invalid params: params must be a JSON object."},
+        }
+    params = raw_params or {}
 
     if method == "notifications/initialized":
         return None
@@ -943,7 +1158,14 @@ def handle_jsonrpc_request(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS_SCHEMA}}
     if method == "tools/call":
         name = params.get("name")
-        arguments = params.get("arguments") or {}
+        raw_args = params.get("arguments")
+        if raw_args is not None and not isinstance(raw_args, dict):
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": "Invalid params: arguments must be a JSON object."},
+            }
+        arguments = raw_args or {}
         if name not in TOOL_HANDLERS:
             return {
                 "jsonrpc": "2.0",
@@ -989,6 +1211,15 @@ def serve_stdio() -> None:
             msg = json.loads(line)
         except json.JSONDecodeError as exc:
             resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}}
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+            continue
+        if not isinstance(msg, dict):
+            resp = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request: JSON-RPC message must be a JSON object."},
+            }
             sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
             sys.stdout.flush()
             continue

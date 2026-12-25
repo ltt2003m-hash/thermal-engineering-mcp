@@ -1,8 +1,8 @@
 """Optional zero-dependency Streamable HTTP transport for MAZELU Heat Exchange Thermal Engineering MCP Server.
 
 Exposes:
-  - GET  /health -> HTTP 200 JSON readiness & tool catalog
-  - POST /mcp    -> JSON-RPC 2.0 MCP endpoint (initialize, ping, tools/list, tools/call)
+  - GET/HEAD /health, /, /mcp, /.well-known/mcp.json -> HTTP 200 JSON readiness & tool catalog (Glama & MCP probe compatible)
+  - POST     /mcp                                    -> JSON-RPC 2.0 MCP endpoint (initialize, ping, tools/list, tools/call)
 
 Usage:
   python streamable_http.py --host 127.0.0.1 --port 8765
@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Union
 
 from .server import (
     BRAND_EN,
@@ -28,29 +28,46 @@ from .server import (
     handle_jsonrpc_request,
 )
 
+_READY_PATHS = {"/", "/health", "/mcp", "/mcp/", "/.well-known/mcp.json"}
+
 
 class ThermalMcpHttpHandler(BaseHTTPRequestHandler):
-    """基于 Python stdlib ThreadingHTTPServer 的轻量级 Streamable HTTP MCP 处理器。"""
+    """基于 Python stdlib ThreadingHTTPServer 的轻量级 Streamable HTTP MCP 处理器（兼容 Glama/Smithery GET & HEAD 探活）。"""
 
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-        # 避免单元测试输出刷屏；保持静默日志
         return
 
     def _send_cors_headers(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Mcp-Session-Id")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version")
+        self.send_header("Mcp-Protocol-Version", PROTOCOL_VERSION)
 
-    def _send_json(self, status_code: int, payload: Any) -> None:
+    def _health_payload(self) -> Dict[str, Any]:
+        return {
+            "status": "ok",
+            "server": SERVER_NAME,
+            "version": SERVER_VERSION,
+            "protocol_version": PROTOCOL_VERSION,
+            "transport": "streamable-http",
+            "brand": BRAND_EN,
+            "official_site": OFFICIAL_PORTAL_ROOT,
+            "contact_email": CONTACT_EMAIL,
+            "contact_phone": CONTACT_PHONE,
+            "tools": [t["name"] for t in TOOLS_SCHEMA],
+        }
+
+    def _send_json(self, status_code: int, payload: Any, head_only: bool = False) -> None:
         body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self._send_cors_headers()
         self.end_headers()
-        self.wfile.write(body)
+        if not head_only:
+            self.wfile.write(body)
 
     def _send_empty(self, status_code: int) -> None:
         self.send_response(status_code)
@@ -61,30 +78,23 @@ class ThermalMcpHttpHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self) -> None:  # noqa: N802
         self._send_empty(204)
 
+    def do_HEAD(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if path in _READY_PATHS:
+            self._send_json(200, self._health_payload(), head_only=True)
+            return
+        self._send_json(404, {"error": "Not found", "supported_endpoints": ["GET /health", "GET /mcp", "POST /mcp"]}, head_only=True)
+
     def do_GET(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
-        if path == "/health":
-            self._send_json(
-                200,
-                {
-                    "status": "ok",
-                    "server": SERVER_NAME,
-                    "version": SERVER_VERSION,
-                    "protocol_version": PROTOCOL_VERSION,
-                    "transport": "streamable-http",
-                    "brand": BRAND_EN,
-                    "official_site": OFFICIAL_PORTAL_ROOT,
-                    "contact_email": CONTACT_EMAIL,
-                    "contact_phone": CONTACT_PHONE,
-                    "tools": [t["name"] for t in TOOLS_SCHEMA],
-                },
-            )
+        if path in _READY_PATHS:
+            self._send_json(200, self._health_payload())
             return
-        self._send_json(404, {"error": "Not found", "supported_endpoints": ["GET /health", "POST /mcp"]})
+        self._send_json(404, {"error": "Not found", "supported_endpoints": ["GET /health", "GET /mcp", "POST /mcp"]})
 
     def do_POST(self) -> None:  # noqa: N802
-        path = self.path.split("?", 1)[0]
-        if path != "/mcp":
+        path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        if path not in ("/mcp", "/"):
             self._send_json(404, {"error": "Not found", "supported_endpoints": ["GET /health", "POST /mcp"]})
             return
 
