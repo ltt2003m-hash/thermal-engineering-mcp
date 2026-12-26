@@ -8,6 +8,7 @@
 - MCP Discovery Descriptor: https://ltt2003m-hash.github.io/thermal-engineering-mcp/.well-known/mcp.json
 - Official MCP Registry: https://registry.modelcontextprotocol.io/v0/servers?search=thermal-engineering-mcp
 - Open Thermal Engineering Hub: https://ltt2003m-hash.github.io/
+- OpenHX-Studio Flagship Engine & 3D Web Workbench: https://github.com/ltt2003m-hash/open-hx-studio | https://ltt2003m-hash.github.io/open-hx-studio/
 - Server Manifest: https://raw.githubusercontent.com/ltt2003m-hash/thermal-engineering-mcp/main/server.json
 - Direct Engineering Contact: sales@wxjnhr.com | WhatsApp +86 187 9561 3962
 - Workshop: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China (Open Supply Hub CN2026350XWG1S6)

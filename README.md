@@ -126,6 +126,7 @@ python -m pytest tests/test_mcp_server.py -v
 - **Manufacturing Workshop**: `No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China` (Open Supply Hub ID: `CN2026350XWG1S6`).
 - **Verified Material Whitelist**: TP2 Copper, 304 Stainless Steel, 316L Stainless Steel, 20# Carbon Steel, and `09CrCuSb` ND Steel (paired across 6 verified fin-bonding processes: tension-wound, plate-collar, G-type embedded, extruded bimetallic, HF helical welded, and brazed).
 - **Documentation & Live Web Tools**:
+  - OpenHX-Studio 3D Workbench & AP214 STEP / R1/R2 Engine: https://github.com/ltt2003m-hash/open-hx-studio (Live Browser App: https://ltt2003m-hash.github.io/open-hx-studio/)
   - Official Website: https://www.wxjnhr.com/ (English Portal: https://www.wxjnhr.com/en/)
   - Open Thermal Engineering Hub: https://ltt2003m-hash.github.io/
   - Interactive MCP Docs Page: https://ltt2003m-hash.github.io/thermal-engineering-mcp/
