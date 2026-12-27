@@ -36,14 +36,14 @@ def build(z,i):
         return f'<label>{t(en,cn)}<select id="{id}">'+''.join(f'<option value="{k}">{v}</option>' for k,v in options)+'</select></label>'
     if not i:
         title=t('Flange finder & DXF download','法兰孔距匹配与 DXF 下载')
-        desc=t('Match DN25–DN300 flange drilling across EN, HG, ASME, JIS and GOST. Compare bolt patterns and download a 1:1 millimetre R12 DXF.','按外径、孔中心圆、孔数和孔径匹配 DN25–DN300 五标准法兰，比较孔位并下载 1:1 毫米 DXF。')
+        desc=t('Match DN25–DN300 flange drilling across EN, HG, ASME, JIS and GOST. Compare bolt patterns and download a 1:1 mm R12 DXF and bolt hole coordinates in CSV.','按外径、孔中心圆、孔数和孔径匹配 DN25–DN300 五标准法兰，比较孔位并下载 1:1 毫米 DXF 及孔坐标 CSV。')
         form=sel('dn','Nominal size','公称直径',[('',t('Unknown DN','未知 DN'))]+[(v,'DN'+str(v)) for v in sorted(set(r['dn_mm'] for r in rows))])+sel('unit','Input unit','输入单位',[('mm','mm'),('in','in')])+inp('od','Outside Ø','法兰外径')+inp('pcd','Bolt circle · PCD','孔中心圆直径')+inp('holes','Hole count','孔数',extra='',kind='number').replace('step="any"','step="1"').replace('min="0.001"','min="1"')+inp('hole','Hole Ø','孔径')+inp('tol','Search ±','搜索窗口 ±',True,'value="0.5"')
         guide=t('Select DN or enter at least two measurements. Outputs are always in millimetres.','选 DN 或至少填两项实测值。所有输出均为毫米。')
         faq=[(t('Where is PCD measured?','孔中心圆怎么量？'),t('For evenly spaced holes with an even count, measure center to center across opposite holes. Use the search window for measurement uncertainty only.','等距偶数孔可量相对两孔中心距离。搜索窗口仅用于处理测量误差。')),(t('Does a matching bolt pattern prove fit?','孔距相同能直接互换吗？'),t('No. DN100 with 8 holes on a 180 mm circle can match several records. Confirm the bore, sealing face, gasket, material, pressure class and applicable edition. The DXF covers drilling geometry only.','不能。DN100 的 180 mm 孔中心圆、8 孔可对应多条记录。另核内径、密封面、垫片、材料、压力等级和适用版本。DXF 仅示意孔位。'))]
         extra='<a href="https://github.com/ltt2003m-hash/thermal-engineering-mcp/tree/main/mazelu_thermal_mcp/data">'+t('View source dimensions','查看尺寸数据源')+'</a>'
     else:
         title=t('Replacement coil without drawings','无图纸换热盘管替换助手')
-        desc=t('Build a replacement coil RFQ from casing dimensions and pipe center heights. Check offsets, download the brief and attach site photos.','输入外框尺寸和接管中心高度，核对偏置，生成可下载的盘管替换询价单。')
+        desc=t('Build a replacement steam or water coil RFQ from casing dimensions and pipe center heights. Check offsets, download the brief and attach site photos.','输入外框尺寸和接管中心高度，核对偏置，生成可下载的盘管替换询价单。')
         form=''.join(inp(k,e,c,k!='d') for k,e,c in [('a','A · Length','A · 外框长'),('b','B · Height','B · 外框高'),('c','C · Depth','C · 外框厚'),('d','D · Nozzle OD','D · 管口外径'),('h','H · Upper center','H · 上口中心高'),('i','I · Lower center','I · 下口中心高')])
         form+=sel('layout','Port layout','接管布置',[('unknown',t('Confirm layout','待确认')),('same',t('Same side, aligned','同侧对齐')),('offset',t('Offset / opposite','偏置或异侧'))])+sel('side','Facing air inlet','面对进风侧',[('TBC',t('Unknown','待确认')),('LH',t('Left','左')),('RH',t('Right','右'))])+inp('qty','Quantity','数量').replace('step="any"','step="1"').replace('min="0.001"','min="1"')+inp('dest','Delivery country','交货国家',False,'maxlength="48"','text')+inp('duty','Fluid & temperatures','介质及温度',False,'maxlength="100"','text')
         guide=t('All dimensions in mm. Measure H and I from the same bottom edge. D is nozzle outside diameter.','尺寸单位 mm。H 和 I 从同一底边量起，D 是管口外径。')
@@ -55,7 +55,14 @@ def build(z,i):
     schema=json.dumps({'@context':'https://schema.org','@type':'WebApplication','name':title,'url':url,'description':desc,'applicationCategory':'EngineeringApplication','operatingSystem':'Any','inLanguage':lang,'isAccessibleForFree':True,'publisher':{'@type':'Organization','name':'Kunshan Mazelu Machinery Technology Co., Ltd.','url':base+'/' }},ensure_ascii=False)
     questions=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq)
     cad='' if i else '<button id="cad" class="primary" disabled>'+t('Download DXF','下载 DXF')+'</button>'
-    home='/' if z else '/en/'
+    if not i:
+        cad+='<button id="xy" disabled>'+t('Bolt coordinates · CSV','螺栓孔坐标 · CSV')+'</button>'
+        faq.insert(0,(t('How are bolt hole coordinates calculated?','如何计算法兰螺栓孔坐标？'),t('The CSV uses the flange center as (0, 0) in mm. For N holes on a pitch circle, start half a pitch above the positive X axis. For hole k starting at zero, θ = (2k + 1)π/N, X = PCD × cos(θ)/2 and Y = PCD × sin(θ)/2. For 8 holes on a 180 mm circle the first center is (83.1492, 34.4415). Check rotation on the mating flange before use.','CSV 以法兰中心为原点，单位毫米。N 孔从 X 正轴逆时针偏半个孔距起排。k 从 0 开始，θ = (2k + 1)π/N，X = PCD × cos(θ)/2，Y = PCD × sin(θ)/2。180 mm 孔中心圆、8 孔时首孔为 (83.1492, 34.4415)。使用前核实对接面旋转方向。')))
+    else:
+        form+=sel('service','Coil service','盘管用途',[('TBC',t('Choose duty','待确认')),('Steam',t('Steam air heater','蒸汽空气加热')),('Water',t('Water coil','水盘管')),('Other',t('Other','其他'))])
+        form+='<div id="ports" class="wide" hidden>'+inp('supply','Steam inlet size and position','供汽口规格及位置',False,'maxlength="70"','text')+inp('drain','Condensate outlet size and position','凝结水口规格及位置',False,'maxlength="70"','text')+'</div>'
+        faq.insert(0,(t('What do I need for a replacement steam coil quote?','蒸汽盘管替换报价需要什么？'),t('Choose Steam air heater. Identify the steam inlet and condensate outlet separately. Specify connection type, size and position for each. Include the finned face dimensions, row count, airflow direction and a photograph of the nameplate where available. Do not infer inlet or outlet from height alone.','选择蒸汽空气加热，分别标注供汽口与凝结水口的连接方式、尺寸和位置。另附翅片迎风面尺寸、排数、风向和铭牌照片。请勿仅凭高度判断进出口。')))
+    home='/'  if z else '/en/'
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title if i else t('Flange bolt circle calculator &amp; DXF | DN25–DN300','法兰孔距计算器与 DXF 下载 | DN25–DN300')} | MAZELU</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="zh-CN" href="{base+path(True,i)}"><link rel="alternate" hreflang="en" href="{base+path(False,i)}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 <script type="application/ld+json">{schema}</script><style>{style}</style></head>

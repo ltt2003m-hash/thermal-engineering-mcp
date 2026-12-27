@@ -8,14 +8,14 @@ const save=(name,text)=>{const a=document.createElement('a');a.href=URL.createOb
 function status(msg,bad=false){$('status').textContent=msg;$('status').classList.toggle('bad',bad)}
 function finish(text){
  report=text?[company,contact,text].join('\n'):'';
- output.value=report;
+ if(report)report+='\nTool: '+document.querySelector('link[rel=canonical]').href;output.value=report;
  for(const id of ['copy','txt','mail'])$(id).disabled=!report;
  $('copy').textContent=T('Copy','复制');
- if(flange)$('cad').disabled=!drawing;
+ if(flange)$('xy').disabled=$('cad').disabled=!drawing;
 }
 function dxf(i){return DATA.files[i]}
 function render(){
- drawing='';svg.innerHTML='';finish('');$('results').replaceChildren();
+ if(!flange)$('ports').hidden=value('service')!=='Steam';drawing='';svg.innerHTML='';finish('');$('results').replaceChildren();
  const sample=form.dataset.example==='yes';
  $('exampleFlag').textContent=sample?T('EXAMPLE · Replace with your own measurements','演示数据 · 请替换为实测值'):'';
  const prefix=sample?'EXAMPLE / 演示 — ':'';
@@ -41,6 +41,14 @@ function render(){
  svg.innerHTML='<circle cx="200" cy="156" r="117"/><circle cx="200" cy="156" r="'+radius+'" stroke-dasharray="6 5"/><path d="M45 156H355 M200 15V289" stroke-dasharray="12 5 2 5"/><text x="10" y="20">'+r.dn+'</text><text x="12" y="311">OD '+r.od_mm+' · PCD '+r.pcd_mm+' · '+r.bolt_count+' × Ø'+r.bolt_hole_mm+' mm</text>';
  for(let j=0;j<r.bolt_count;j++){const a=(2*j+1)*Math.PI/r.bolt_count;svg.innerHTML+='<circle stroke="#cbefaa" stroke-width="2" cx="'+(200+radius*Math.cos(a))+'" cy="'+(156+radius*Math.sin(a))+'" r="'+(117*r.bolt_hole_mm/r.od_mm)+'"/>'}
  if(!selected)return;
+ $('xy').onclick=()=>{
+ const lines=['dn_mm,standard,class,pcd_mm,hole_diameter_mm,hole_number,x_mm,y_mm'];
+ for(let k=0;k<r.bolt_count;k++){
+ const theta=(2*k+1)*Math.PI/r.bolt_count;
+ lines.push([r.dn_mm,r.standard,r.pressure_class,r.pcd_mm,r.bolt_hole_mm,k+1,(r.pcd_mm*Math.cos(theta)/2).toFixed(4),(r.pcd_mm*Math.sin(theta)/2).toFixed(4)].join(','))
+ }
+ save(file.replace('.dxf','-xy.csv'),lines.join('\r\n'))
+ };
  drawing=dxf(selected.i);file=r.dn+'-'+r.standard.split(' ')[0].replace('/','-')+'.dxf';code='FLANGE';
  finish(prefix+'Flange drilling review / '+r.dn+' '+r.standard+' '+r.pressure_class+'\nOD '+r.od_mm+' mm, PCD '+r.pcd_mm+' mm, '+r.bolt_count+' × Ø'+r.bolt_hole_mm+' mm\nMeasured OD / PCD / count / hole (mm): '+measured.map(n=>n===null?'—':fmt(n)).join(' / ')+'\nSearch window ±'+fmt(tol)+' mm. Verify face, rating, bore and material. Reference only.');
  }else{
@@ -54,7 +62,7 @@ function render(){
  const y=v=>260-190*v/b;
  svg.innerHTML='<rect x="75" y="70" width="220" height="190"/><path d="M75 49H295 M52 70V260 M295 '+y(h)+' H374 M295 '+y(i)+' H374 M359 '+y(h)+' V'+y(i)+'"/><text x="140" y="38">A '+a+'</text><text x="8" y="165" transform="rotate(-90 25 165)">B '+b+'</text><text x="75" y="290">C '+c+' mm</text><text x="255" y="290">J '+j+'</text><text x="95" y="165">H '+h+' / I '+i+'</text><path stroke="#c8eda6" stroke-width="8" d="M295 '+y(h)+'h33 M295 '+y(i)+'h33"/>';
  }
- code='COIL';finish(prefix+'Replacement coil / '+(review?'OFFSET REVIEW REQUIRED':'Preliminary survey')+'\nA × B × C: '+[a,b,c].join(' × ')+' mm\nH / I from bottom: '+h+' / '+i+' mm. Vertical difference J: '+j+' mm.\nNozzle OD D: '+(d?d+' mm':'TBC')+' | '+value('layout')+' | Inlet view: '+value('side')+'\nDuty: '+(value('duty')||'TBC')+'\nQuantity: '+(value('qty')||'TBC')+' | Destination: '+(value('dest')||'TBC')+'\nAttach front, pipe-side and fin detail photos. Verify offsets before quotation.');
+ code='COIL';finish(prefix+'Replacement coil / '+(review?'OFFSET REVIEW REQUIRED':'Preliminary survey')+'\nA × B × C: '+[a,b,c].join(' × ')+' mm\nH / I from bottom: '+h+' / '+i+' mm. Vertical difference J: '+j+' mm.\nNozzle OD D: '+(d?d+' mm':'TBC')+' | '+value('layout')+' | Inlet view: '+value('side')+'\nService: '+value('service')+(value('service')==='Steam'?'\nSteam inlet: '+(value('supply')||'TBC')+'\nCondensate outlet: '+(value('drain')||'TBC'):'')+'\nDuty: '+(value('duty')||'TBC')+'\nQuantity: '+(value('qty')||'TBC')+' | Destination: '+(value('dest')||'TBC')+'\nAttach front, pipe-side and fin detail photos. Verify offsets before quotation.');
  }
 }
 form.onsubmit=e=>e.preventDefault();
