@@ -2,3 +2,5 @@
 svg:empty{display:none}.sheet:has(svg:empty) textarea:placeholder-shown{min-height:88px}
 
 #field-example{margin:40px 0}table{width:100%;border-collapse:collapse;text-align:left;background:white;margin:16px 0}td,th{padding:12px;border-bottom:1px solid #ccd1cc;white-space:nowrap}th{background:#e6e9df}details:target{border-left:3px solid #365448;padding-left:12px}
+
+@media print{body.printing{background:white;color:black;font:11pt/1.35 Arial,sans-serif}.printing>:not(#worksheet){display:none!important}.printing #worksheet{display:block!important}.printing #paper div{min-height:10mm;border-bottom:1px solid #777;padding:2mm 0;overflow-wrap:anywhere;break-inside:avoid}}

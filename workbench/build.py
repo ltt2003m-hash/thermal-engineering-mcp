@@ -53,6 +53,11 @@ def build(z,i):
     url=base+path(z,i)
     lang=t('en','zh-CN')
     schema=json.dumps({'@context':'https://schema.org','@type':'WebApplication','name':title,'url':url,'description':desc,'applicationCategory':'EngineeringApplication','operatingSystem':'Any','inLanguage':lang,'isAccessibleForFree':True,'publisher':{'@type':'Organization','name':'Kunshan Mazelu Machinery Technology Co., Ltd.','url':base+'/' }},ensure_ascii=False)
+    formtype = ''
+    if i:
+        extra+=' <button type="button" id="print-field">'+t('Print steam coil worksheet','打印蒸汽盘管测量表')+'</button>'
+        formtype='<section id="worksheet" hidden><h2>MAZELU / '+t('Replacement steam coil field worksheet','蒸汽盘管替换测量表')+'</h2><p>'+t('All dimensions in mm. Record supply and condensate independently. Use the same bottom edge for H and I.','单位 mm。供汽和凝结水接管分别记录。H、I 从同一下沿量起。')+'</p><div id="paper"></div><p>'+t('Attach inlet view with airflow arrow, piping side, nameplate and fin detail with scale. For offset ports include side views.','另附进风侧照片并标注风向、接管侧照片、铭牌和带尺翅片近照。偏置接管附侧视图。')+'</p><p>Kunshan Mazelu Machinery Technology Co., Ltd. · sales@wxjnhr.com<br>'+url+'#steam</p></section>'
+        title=t('Replacement steam & water coil survey without drawings','蒸汽及水盘管无图纸替换测量助手')
     questions=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq)
     cad='' if i else '<button id="cad" class="primary" disabled>'+t('Download DXF','下载 DXF')+'</button>'
     if not i:
@@ -66,7 +71,7 @@ def build(z,i):
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title if i else t('Flange bolt circle calculator &amp; DXF | DN25–DN300','法兰孔距计算器与 DXF 下载 | DN25–DN300')} | MAZELU</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="zh-CN" href="{base+path(True,i)}"><link rel="alternate" hreflang="en" href="{base+path(False,i)}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 <script type="application/ld+json">{schema}</script><style>{style}</style></head>
-<body><header><strong><i></i><a style="text-decoration:none" href="{home}">MAZELU</a></strong><nav><a href="{home}selector.html">{t('Thermal sizing','热力选型')}</a><a href="{path(z,1-i)}">{t('Flange DXF','法兰匹配') if i else t('Coil survey','盘管测量')}</a><a href="{path(not z,i)}">{t('中文','English')}</a></nav></header>
+<body>{formtype}<header><strong><i></i><a style="text-decoration:none" href="{home}">MAZELU</a></strong><nav><a href="{home}selector.html">{t('Thermal sizing','热力选型')}</a><a href="{path(z,1-i)}">{t('Flange DXF','法兰匹配') if i else t('Coil survey','盘管测量')}</a><a href="{path(not z,i)}">{t('中文','English')}</a></nav></header>
 <main><small>MAZELU / {t('ENGINEERING TOOLS','工程工具')} &nbsp; 0{i+1}</small><h1>{title}</h1><p>{desc}</p>
 <div class="grid"><section class="panel"><div class="bar"><h2>{t('Field measurements','现场尺寸')}</h2></div><p>{guide}</p>
 <form id="measure" class="fields">{form}</form><div class="actions"><button id="example">{t('Load example','载入示例')}</button><button id="reset">{t('Clear','清空')}</button></div>

@@ -84,3 +84,23 @@ if(flange){
  const openRef=()=>{if(/^#dn\d+$/.test(location.hash)){const ref=$(location.hash.slice(1));if(ref)ref.open=true}};
  openRef();addEventListener('hashchange',openRef)
 }
+
+if(!flange){
+ const steam=()=>{if(location.hash==='#steam'){$('service').value='Steam';render()}};
+ steam();addEventListener('hashchange',steam);
+ $('print-field').onclick=()=>{
+ const paper=$('paper');paper.replaceChildren();
+ const line=(label,v='')=>{let p=document.createElement('div');p.textContent=label+'   '+v;paper.append(p)};
+ if(form.dataset.example==='yes')line(T('Example only — replace before sending','演示数据，请勿直接发出'));
+ line(T('Site / unit ID / date','地点 / 设备编号 / 日期'));
+ for(const id of ['a','b','c','d','h','i'])line($(id).parentElement.textContent,value(id));
+ line(T('J · Vertical difference (H − I)','J · 垂直高差 (H − I)'),num('h')>num('i')&&value('i')?fmt(num('h')-num('i')):'');
+ line(T('Ports / side viewed from air inlet','接管布置 / 面对进风侧'),value('layout')+' / '+value('side'));
+ for(const id of ['supply','drain'])line($(id).parentElement.textContent,value('service')==='Steam'?value(id):'');
+ line(T('Fin height × length / rows / fin pitch','翅片高 × 长 / 排数 / 翅片间距'));
+ line(T('Airflow / temperatures / operating conditions','风量 / 温度 / 使用工况'),value('duty'));
+ line(T('Quantity / destination','数量 / 交货地'),value('qty')+' / '+value('dest'));
+ document.body.classList.add('printing');window.print();
+ };
+ addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+}
