@@ -1,6 +1,6 @@
 # MAZELU Heat Exchange — Thermal Engineering MCP Server
 
-> Zero-dependency Python STDIO Model Context Protocol (MCP) server for industrial finned-tube heat exchangers, 5-standard flange lookup & 1:1 mm DXF CAD generation, bare-core quote weight auditing, Verhoff-Banchero sulfuric acid dew-point calculation, and MOQ-1 no-drawing coil RFQ building.
+> Zero-dependency Python STDIO Model Context Protocol (MCP) server for industrial finned-tube heat exchangers, 5-standard flange lookup & 1:1 mm DXF CAD generation, bare-core quote weight auditing, Verhoff-Banchero sulfuric acid dew-point calculation, and no-drawing coil RFQ building.
 
 - Official Manufacturer Site: https://www.wxjnhr.com/ (EN: https://www.wxjnhr.com/en/)
 - GitHub Repository: https://github.com/ltt2003m-hash/thermal-engineering-mcp
@@ -10,5 +10,7 @@
 - Open Thermal Engineering Hub: https://ltt2003m-hash.github.io/
 - OpenHX-Studio Flagship Engine & 3D Web Workbench: https://github.com/ltt2003m-hash/open-hx-studio | https://ltt2003m-hash.github.io/open-hx-studio/
 - Server Manifest: https://raw.githubusercontent.com/ltt2003m-hash/thermal-engineering-mcp/main/server.json
-- Direct Engineering Contact: sales@wxjnhr.com | WhatsApp +86 187 9561 3962
+- Direct Engineering Contact: sales@wxjnhr.com | Tel +86 187 9561 3962
 - Workshop: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China (Open Supply Hub CN2026350XWG1S6)
+- Domestic and international project inquiries: Kunshan Mazelu Machinery Technology Co., Ltd.
+- Replacement survey: https://www.wxjnhr.com/en/custom-coil-replacement.html

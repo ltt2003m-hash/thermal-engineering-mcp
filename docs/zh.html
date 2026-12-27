@@ -94,7 +94,7 @@
           <tr><td><code>generate_flange_dxf</code></td><td>直接输出 1:1 毫米比例 AutoCAD R12（AC1009）2D ASCII DXF 矢量图纸，支持单标准或五标准叠加</td><td>原生兼容 AutoCAD、SolidWorks、FreeCAD、QCAD</td></tr>
           <tr><td><code>audit_coil_quote_weight</code></td><td>对比不同厂家报价单的理论裸芯金属净重（kg）与外表面换热面积（m²），一键识破暗减壁厚/少排数</td><td>白名单五材纯金属密度（紫铜/304/316L/20#碳钢/09CrCuSb ND钢/铝翅片），零价格估价公式</td></tr>
           <tr><td><code>calc_flue_gas_acid_dew_point</code></td><td>核算常压（&lt;0.1 MPa）含硫烟气硫酸酸露点与冷端壁温裕量，给出 09CrCuSb ND 钢选材边界</td><td>Verhoff-Banchero (1974) 关联式与 GB 150.2-2011 / NB/T 47019 / SH/T 3096 原管标准</td></tr>
-          <tr><td><code>build_no_drawing_coil_rfq</code></td><td>老盘管无原图只换芯体（MOQ 1 起订），按 A×B×C×D 与左右接管方向一键生成规范工程询盘单</td><td>切料前提供 2D 确认图纸签字；试压记录、炉批号 MTR、第三方见证（SGS/TUV/BV）及出口木箱按项目需求配置</td></tr>
+          <tr><td><code>build_no_drawing_coil_rfq</code></td><td>老盘管无原图只换芯体，按 A×B×C×D 与左右接管方向一键生成规范工程询盘单</td><td>未提供的参数标为待确认。生成 DXF 前须提供管外径和接管方向。</td></tr>
         </tbody>
       </table>
     </section>
@@ -110,7 +110,7 @@
   }
 }</code></pre>
       <p>可选本地 Streamable HTTP 模式：<code>python server.py --http --host 127.0.0.1 --port 8765</code>（提供 <code>POST /mcp</code> 与 <code>GET /health</code>），发现文件：<a href=".well-known/mcp.json">.well-known/mcp.json</a>。</p>
-      <p>国内主体：昆山玛泽路机械科技有限公司（91320583MA1MKWGX7C）；出口主体：无锡玛泽路换热科技有限公司（91320211MAE9BLQ11B）。官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a></p>
+      <p>国内及海外项目均由昆山玛泽路机械科技有限公司（91320583MA1MKWGX7C）承接。官网：<a href="https://www.wxjnhr.com/">https://www.wxjnhr.com/</a></p>
     </section>
   </main>
 </body>

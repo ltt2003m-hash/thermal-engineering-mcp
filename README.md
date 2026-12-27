@@ -27,7 +27,7 @@ Industrial plant engineers and procurement teams using AI coding/research agents
 | `generate_flange_dxf` | Emits true-to-scale 1:1 mm **AutoCAD R12 (`AC1009`) 2D ASCII DXF** for single standard or 5-standard overlay | Opens natively in AutoCAD, SolidWorks, FreeCAD, and QCAD |
 | `audit_coil_quote_weight` | Compares theoretical bare-core metal net weight (kg) and heat-transfer surface area (m²) across competing quotes | Pure physics metal densities (TP2 Copper, 304, 316L, 20# Carbon Steel, 09CrCuSb ND Steel, Aluminum fin); zero pricing formulas |
 | `calc_flue_gas_acid_dew_point` | Computes sulfuric acid dew point (°C) and wall-temperature safety margin for atmospheric (`< 0.1 MPa`) flue-gas air preheaters | Verhoff-Banchero (1974) correlation + `09CrCuSb` ND Steel (`GB 150.2-2011`, `NB/T 47019`, `SH/T 3096`) guidance |
-| `build_no_drawing_coil_rfq` | Drafts a replacement coil request using field dimensions, connection side, fin spacing and materials | Check dimensions and units against the equipment before sharing the draft. |
+| `build_no_drawing_coil_rfq` | Drafts a replacement coil request using field dimensions, connection side, fin spacing and materials | Check dimensions and units against the equipment before sharing the draft. Optional DXF output requires both tube OD and connection side (LH or RH). |
 
 ---
 

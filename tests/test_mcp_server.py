@@ -142,7 +142,7 @@ def test_all_five_engineering_tools_end_to_end() -> None:
     assert "09CRCUSB_ND_STEEL" in parsed[13]["corrosion_risk_verdict"]
 
     # 5. MOQ-1 RFQ text
-    assert "MOQ 1" in parsed[14]["rfq_ready_text"]
+    assert "Quantity 1 |" in parsed[14]["rfq_ready_text"]
     assert "sales@wxjnhr.com" in parsed[14]["rfq_ready_text"]
 
     # 6. Backward-compatible official portal & direct contact metadata across all 5 tools
@@ -501,3 +501,27 @@ def test_acid_dew_point_water_lower_bound_and_domain_guard() -> None:
         httpd.shutdown()
         httpd.server_close()
         t.join(timeout=5)
+
+
+def test_project_desk_and_unconfirmed_coil_inputs():
+    import pytest
+    from mazelu_thermal_mcp.server import tool_build_no_drawing_coil_rfq as build
+
+    args = dict(a_casing_length_mm=1100.5, b_casing_height_mm=600,
+                c_casing_depth_mm=120, d_connection_center_mm=450)
+    result = build(args)
+    desk = result["direct_workshop_contact"]
+    assert desk["domestic_entity"] == desk["export_entity"] == "Kunshan Mazelu Machinery Technology Co., Ltd."
+    assert "Wuxi" in desk["workshop"]
+    assert desk["measurement_guide"] == "https://www.wxjnhr.com/en/custom-coil-replacement.html"
+    brief = result["rfq_ready_text"]
+    assert "Quantity To confirm" in brief and "1100.5x600" in brief
+    assert all(item not in brief for item in ["RH", "LH", "316L", "15.88", "MOQ"])
+    with pytest.raises(ValueError, match="DXF requires"):
+        build(dict(args, include_approval_dxf_r12=True))
+    for hand in ("LH", "RH"):
+        complete = build(dict(args, quantity=7, destination_country="Spain",
+                              tube_od_mm=12.7, connection_handing=hand, include_approval_dxf_r12=True))
+        assert "Quantity 7 |" in complete["rfq_ready_text"]
+        assert "Spain" in complete["rfq_ready_text"]
+        assert "SECTION" in complete["approval_envelope_dxf_r12"]

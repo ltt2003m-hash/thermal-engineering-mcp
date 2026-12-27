@@ -7,11 +7,11 @@ Provides five deterministic industrial heat-exchanger engineering tools for AI a
   2. generate_flange_dxf          — True-to-scale AutoCAD R12 (AC1009) 2D DXF blueprint generator
   3. audit_coil_quote_weight      — Pure physical bare-core metal weight & surface-area auditor
   4. calc_flue_gas_acid_dew_point — Verhoff-Banchero sulfuric acid dew-point & 09CrCuSb ND steel check
-  5. build_no_drawing_coil_rfq    — Structured MOQ-1 no-drawing field-survey coil RFQ builder
+  5. build_no_drawing_coil_rfq    — Structured no-drawing field-survey coil RFQ builder
 
 Maintained by MAZELU Heat Exchange (Wuxi Mazelu Heat Exchange Technology Co., Ltd.)
 Workshop: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China
-Official Site: https://www.wxjnhr.com/en/ | Email: sales@wxjnhr.com | WhatsApp: +86 187 9561 3962
+Official Site: https://www.wxjnhr.com/en/ | Email: sales@wxjnhr.com | Tel: +86 187 9561 3962
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ SERVER_NAME = "mazelu-thermal-engineering-mcp"
 SERVER_VERSION = "1.0.3"
 PROTOCOL_VERSION = "2024-11-05"
 
+PROJECT_COMPANY = "Kunshan Mazelu Machinery Technology Co., Ltd."
 BRAND_EN = "MAZELU Heat Exchange"
 OFFICIAL_PORTAL_ROOT = "https://www.wxjnhr.com/"
 OFFICIAL_SITE = "https://www.wxjnhr.com/en/"
@@ -708,15 +709,19 @@ def _build_coil_envelope_r12_dxf(a_mm: float, b_mm: float, c_mm: float, d_mm: fl
 
 
 def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
-    """为无原图按旧件定制替换的工业 AHU/蒸汽烘干机/空冷器盘管生成标准 MOQ 1 工程测绘询盘包。"""
+    """为无原图按旧件定制替换的工业 AHU/蒸汽烘干机/空冷器盘管生成标准 工程测绘询盘包。"""
     a_mm = _parse_positive_number(args.get("a_casing_length_mm"), "a_casing_length_mm")
     b_mm = _parse_positive_number(args.get("b_casing_height_mm"), "b_casing_height_mm")
     c_mm = _parse_positive_number(args.get("c_casing_depth_mm"), "c_casing_depth_mm")
     d_mm = _parse_positive_number(args.get("d_connection_center_mm"), "d_connection_center_mm")
-    handing = str(args.get("connection_handing", "RH (facing airflow)")).strip()
-    fluid = str(args.get("fluid_medium", "Steam / Chilled Water")).strip()
-    tube_od_raw = args.get("tube_od_mm", 15.88)
-    tube_od_mm = _parse_positive_number(15.88 if tube_od_raw is None else tube_od_raw, "tube_od_mm")
+    def optional_text(key: str) -> str:
+        return str(args.get(key) or "").strip() or "To confirm"
+
+    handing = optional_text("connection_handing")
+    fluid = optional_text("fluid_medium")
+    od = args.get("tube_od_mm")
+    tube_od_mm = None if od is None else _parse_positive_number(od, "tube_od_mm")
+    od_text = "To confirm" if tube_od_mm is None else f"{tube_od_mm:g} mm"
     if "fpi" in args:
         fpi_num = _parse_positive_number(args.get("fpi"), "fpi")
         fpi: Any = f"{fpi_num:g} FPI"
@@ -738,33 +743,34 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
                     raise ValueError(f"fpi must be a finite number > 0 (got {raw_fpi!r}).")
                 fpi = f"{parsed_fpi:g} FPI"
     else:
-        fpi = "8–10 FPI (confirm on site)"
-    tube_mat = str(args.get("tube_material", "316L Stainless Steel")).strip()
-    fin_mat = str(args.get("fin_material", "Aluminum or 316L")).strip()
-    flange_std = str(args.get("flange_standard", "Verify OD + PCD + Bolt Count with caliper")).strip()
-    qty_raw = args.get("quantity", 1)
-    qty_num = _parse_positive_number(1 if qty_raw is None else qty_raw, "quantity")
-    if not qty_num.is_integer():
-        raise ValueError(f"quantity must be a positive integer (got {qty_raw!r}).")
-    qty = int(qty_num)
-    dest = str(args.get("destination_country", "International Export")).strip()
+        fpi = "FPI: To confirm"
+    tube_mat = optional_text("tube_material")
+    fin_mat = optional_text("fin_material")
+    flange_std = optional_text("flange_standard")
+    qty = "To confirm"
+    if args.get("quantity") is not None:
+        qty_num = _parse_positive_number(args["quantity"], "quantity")
+        if not qty_num.is_integer():
+            raise ValueError("quantity must be a positive integer")
+        qty = str(int(qty_num))
+    dest = optional_text("destination_country")
 
     rfq_text = (
-        f"Subject: MOQ {qty} Custom No-Drawing Replacement Coil RFQ ({int(a_mm)}x{int(b_mm)}x{int(c_mm)} mm)\n\n"
-        f"To: {BRAND_EN} Engineering Desk ({CONTACT_EMAIL} / WhatsApp {CONTACT_PHONE})\n"
+        f"Subject: Quantity {qty} | Custom No-Drawing Replacement Coil RFQ ({a_mm:g}x{b_mm:g}x{c_mm:g} mm)\n\n"
+        f"To: {PROJECT_COMPANY} ({CONTACT_EMAIL} / Tel. {CONTACT_PHONE})\n"
         f"1. Casing Envelope (A x B x C): {a_mm:g} mm (L) x {b_mm:g} mm (H) x {c_mm:g} mm (D)\n"
         f"2. Connection Center Distance (D) & Handing: {d_mm:g} mm | {handing}\n"
         f"3. Fluid & Duty: {fluid}\n"
-        f"4. Tube & Fin Target: OD {tube_od_mm:g} mm | {fpi} | Tube: {tube_mat} | Fin: {fin_mat}\n"
+        f"4. Tube & Fin Target: OD {od_text} | {fpi} | Tube: {tube_mat} | Fin: {fin_mat}\n"
         f"5. Nozzle / Flange Connection: {flange_std}\n"
-        f"6. Quantity & Destination: {qty} unit(s) (MOQ 1 supported) -> {dest}\n"
-        f"7. Deliverable Request: Please prepare a 2D Approval Drawing before cutting; "
-        f"hydrostatic/air-tightness test log, heat-number MTR, third-party witness inspection (SGS/TUV/BV), "
-        f"and ISPM-15 export crating to be specified per project requirements.\n"
+        f"6. Quantity & Destination: {qty} unit(s) -> {dest}\n"
+        "7. Please confirm drawing review, individual pressure test records and material test reports.\n"
     )
 
     extra_dxf: Dict[str, Any] = {}
-    if bool(args.get("include_approval_dxf_r12")):
+    if args.get("include_approval_dxf_r12") is True:
+        if tube_od_mm is None or handing.split()[0].upper() not in ("LH", "RH"):
+            raise ValueError("DXF requires tube_od_mm and connection_handing (LH or RH).")
         extra_dxf["approval_envelope_dxf_r12"] = _build_coil_envelope_r12_dxf(a_mm, b_mm, c_mm, d_mm, handing, tube_od_mm)
     return {
         "rfq_ready_text": rfq_text,
@@ -778,17 +784,19 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
         "included_before_fabrication": "2D Approval Drawing for buyer sign-off prior to fabrication.",
         "available_on_request": [
             "Factory hydrostatic / pneumatic pressure-holding test record",
-            "Mill Test Report (MTR) with heat numbers & PMI verification",
-            "Third-party witness inspection (SGS / TUV / BV)",
-            "ISPM-15 export plywood crating",
+            "Mill Test Report (MTR)",
         ],
         "direct_workshop_contact": {
             "manufacturer": BRAND_EN,
-            "export_entity": "Wuxi Mazelu Heat Exchange Technology Co., Ltd.",
+            "export_entity": PROJECT_COMPANY,
+            "domestic_entity": PROJECT_COMPANY,
+            "project_company_id": "91320583MA1MKWGX7C",
+            "measurement_guide": OFFICIAL_SITE + "custom-coil-replacement.html",
             "workshop": WORKSHOP_ADDR,
             "open_supply_hub_id": OS_HUB_ID,
             "email": CONTACT_EMAIL,
-            "whatsapp": f"https://wa.me/8618795613962 ({CONTACT_PHONE})",
+            "telephone": CONTACT_PHONE,
+            "whatsapp": None,
             "official_site": OFFICIAL_SITE,
             "ahu_coil_page": "https://www.wxjnhr.com/en/equipment/sac.html",
         },
@@ -1017,7 +1025,7 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
         "name": "build_no_drawing_coil_rfq",
         "description": (
-            "Assemble a structured MOQ-1 field-survey RFQ text and measurement verification checklist for custom "
+            "Assemble a structured field-survey RFQ text and measurement verification checklist for custom "
             "replacement AHU, steam dryer, or industrial air-cooler coils when original OEM drawings are missing."
         ),
         "annotations": _READONLY_TOOL_ANNOTATIONS,
@@ -1053,18 +1061,15 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "connection_handing": {
                     "type": "string",
                     "enum": ["LH", "RH", "LH (Left-Hand facing airflow)", "RH (Right-Hand facing airflow)"],
-                    "default": "LH (Left-Hand facing airflow)",
                     "description": "Side of the header connections when standing facing the air-entering face (LH or RH).",
                 },
                 "fluid_medium": {
                     "type": "string",
-                    "default": "Steam / Chilled Water (confirm operating pressure & temp)",
                     "description": "Tube-side heat transfer medium and operating duty (e.g. 'Saturated steam 0.08 MPa' or 'Chilled water 7/12 C').",
                 },
                 "tube_od_mm": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "default": 15.88,
                     "description": "Measured bare tube outside diameter in mm (common sizes: 9.52, 12.7, 15.88, 19.05, 25.0).",
                 },
                 "fpi": {
@@ -1078,34 +1083,29 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 },
                 "tube_material": {
                     "type": "string",
-                    "default": "316L Stainless Steel",
                     "description": "Target tube alloy (TP2 Copper, 304 Stainless Steel, 316L Stainless Steel, 20# Carbon Steel, or 09CrCuSb ND Steel).",
                 },
                 "fin_material": {
                     "type": "string",
-                    "default": "Aluminum or 316L",
                     "description": "Target fin strip material (e.g. Aluminum 1100, Copper, 304, 316L, or 09CrCuSb ND Steel).",
                 },
                 "flange_standard": {
                     "type": "string",
-                    "default": "Verify OD + PCD + Bolt Count with caliper",
                     "description": "Verified nozzle/flange connection standard or threaded/plain-end pipe size (e.g. 'DN100 GOST 33259 PN16 OD=215mm').",
                 },
                 "quantity": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 1,
-                    "description": "Number of replacement coil units requested (MOQ 1 supported).",
+                    "description": "Number of replacement coil units requested.",
                 },
                 "destination_country": {
                     "type": "string",
-                    "default": "International Export",
                     "description": "Delivery country or region for export crating (ISPM-15) and shipping scope.",
                 },
                 "include_approval_dxf_r12": {
                     "type": "boolean",
                     "default": False,
-                    "description": "When true, includes a 1:1 mm AutoCAD R12 (AC1009) 2D coil envelope approval drawing DXF string.",
+                    "description": "Requires tube_od_mm and connection_handing. When true, includes a 1:1 mm AutoCAD R12 (AC1009) 2D coil envelope approval drawing DXF string.",
                 },
             },
         },
