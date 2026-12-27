@@ -67,3 +67,12 @@ $('mail').onclick=()=>{location.href='mailto:'+contact+'?subject='+encodeURIComp
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy').textContent=T('Copied','已复制')}catch{output.select();$('copy').textContent=T('Select Copy','请手动复制')}};
 if(flange)render();else status(T('Enter A, B, C, H and I or load an example.','输入 A、B、C、H、I 或载入示例。'));
 
+
+if(flange){
+ document.querySelectorAll('[data-dn]').forEach(button=>button.onclick=()=>{
+   if(['od','pcd','holes','hole'].some(id=>value(id))&&form.dataset.example!=='yes'&&!confirm(T('Clear measurements to compare this DN?', '清空当前尺寸并比较此 DN？')))return;
+   $('reset').click();$('dn').value=button.dataset.dn;render();$('dn').focus();$('measure').scrollIntoView({block:'center'});
+ });
+ const openRef=()=>{if(/^#dn\d+$/.test(location.hash)){const ref=$(location.hash.slice(1));if(ref)ref.open=true}};
+ openRef();addEventListener('hashchange',openRef)
+}

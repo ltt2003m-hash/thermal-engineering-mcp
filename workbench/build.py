@@ -16,6 +16,16 @@ app=(here/'app.js').read_text('utf8')
 names=['flange-match-dxf','replacement-coil-survey']
 def path(z,i):
     return ('/' if z else '/en/')+names[i]+'.html'
+def reference(t,i):
+    if i:
+        return '<section id="field-example"><h2>'+t('Replacement coil RFQ example','盘管替换询价示例')+'</h2><p>'+t('For a 1500 × 1000 × 220 mm frame, measure the two pipe center heights from the bottom. With H = 820 mm and I = 160 mm, the vertical difference is 660 mm. A 48 mm nozzle OD goes in D, never in J. Use this example only for aligned ports on one side.','示例外框 1500 × 1000 × 220 mm。以上、下接管中心距同一下沿 820 mm 和 160 mm 为例，垂直中心距 J = 660 mm。管口外径 48 mm 填在 D 栏。此例仅适用于同侧对齐的接管。')+'</p><p>'+t('For pricing, include quantity, delivery country, working fluid and inlet and outlet temperatures. Leave unknown items for review.','询价时请提供数量、交货地、介质和进出口温度，未知项目留待复核。')+'</p></section>'
+    table=''
+    for dn in sorted({r['dn_mm'] for r in rows}):
+        lines=''.join('<tr>'+''.join('<td>'+str(r[k])+'</td>' for k in ('standard','pressure_class','od_mm','pcd_mm','bolt_count','bolt_hole_mm'))+'</tr>' for r in rows if r['dn_mm']==dn)
+        heads=''.join('<th scope="col">'+v+'</th>' for v in t(['Series','Class','OD','PCD','Holes','Hole Ø'],['标准','等级','外径','孔中心圆','孔数','孔径']))
+        table+=f'<details id="dn{dn}" {"open" if dn==100 else ""}><summary>DN{dn} · '+t('Flange dimensions','法兰孔位尺寸')+' (mm)</summary><div tabindex="0" style="overflow:auto"><table><thead><tr>'+heads+'</tr></thead><tbody>'+lines+'</tbody></table></div><button type="button" data-dn="'+str(dn)+'">'+t('Compare DN','对比 DN')+str(dn)+' →</button></details>'
+    return '<section id="field-example"><h2>'+t('Flange bolt circle chart, DN25 to DN300','DN25 至 DN300 法兰孔中心圆对照表')+'</h2><p>'+t('For DN100, a 180 mm PCD with eight 18 mm holes leaves three candidates. A 215 mm outside diameter selects the GOST entry here. At 220 mm both HG and EN remain. Check the original drawing for final selection.','以 DN100 为例，180 mm 孔中心圆、8 个直径 18 mm 的孔对应三个候选。外径 215 mm 匹配本表 GOST 条目，220 mm 仍有 HG 和 EN 两项。最终选型需复核原图。')+'</p>'+table+'<p><a href="https://ltt2003m-hash.github.io/thermal-engineering-mcp/flange-drilling-reference.csv">'+t('Download the 60 reference patterns (CSV)','下载 60 组孔位参考数据（CSV）')+'</a></p></section>'
+
 def build(z,i):
     def t(e,c):return c if z else e
     def inp(id,en,cn,req=False,extra='',kind='number'):
@@ -47,7 +57,7 @@ def build(z,i):
     cad='' if i else '<button id="cad" class="primary" disabled>'+t('Download DXF','下载 DXF')+'</button>'
     home='/' if z else '/en/'
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} | MAZELU</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="zh-CN" href="{base+path(True,i)}"><link rel="alternate" hreflang="en" href="{base+path(False,i)}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
+<title>{title if i else t('Flange bolt circle calculator &amp; DXF | DN25–DN300','法兰孔距计算器与 DXF 下载 | DN25–DN300')} | MAZELU</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="zh-CN" href="{base+path(True,i)}"><link rel="alternate" hreflang="en" href="{base+path(False,i)}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 <script type="application/ld+json">{schema}</script><style>{style}</style></head>
 <body><header><strong><i></i><a style="text-decoration:none" href="{home}">MAZELU</a></strong><nav><a href="{home}selector.html">{t('Thermal sizing','热力选型')}</a><a href="{path(z,1-i)}">{t('Flange DXF','法兰匹配') if i else t('Coil survey','盘管测量')}</a><a href="{path(not z,i)}">{t('中文','English')}</a></nav></header>
 <main><small>MAZELU / {t('ENGINEERING TOOLS','工程工具')} &nbsp; 0{i+1}</small><h1>{title}</h1><p>{desc}</p>
@@ -60,7 +70,7 @@ def build(z,i):
 <div class="actions">{cad}<button id="txt" disabled>{t('Save TXT','保存 TXT')}</button><button id="copy" disabled>{t('Copy','复制')}</button></div>
 <p><label>{t('Engineering review request','工程复核单')}<textarea id="brief" readonly></textarea></label></p>
 <div class="actions"><button id="mail" disabled class="primary">{t('Open email draft','打开邮件草稿')} ↗</button></div><noscript>Enable JavaScript to calculate.</noscript></section></div>
-<h2 style="margin-top:40px">{t('Before you order','采购前核对')}</h2>{questions}</main>
+<h2 style="margin-top:40px">{t('Before you order','采购前核对')}</h2>{questions}{reference(t,i)}</main>
 <footer>{t('Kunshan Mazelu Machinery Technology Co., Ltd.','昆山玛泽路机械科技有限公司')} · <a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> · <a href="tel:+8618795613962">+86 187 9561 3962</a></footer>
 <script>const DATA={data if not i else 'null'};</script><script>{app}</script></body></html>"""
 if __name__=='__main__':
