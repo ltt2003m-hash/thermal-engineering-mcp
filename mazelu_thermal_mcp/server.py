@@ -9,7 +9,7 @@ Provides five deterministic industrial heat-exchanger engineering tools for AI a
   4. calc_flue_gas_acid_dew_point — Verhoff-Banchero sulfuric acid dew-point & 09CrCuSb ND steel check
   5. build_no_drawing_coil_rfq    — Structured no-drawing field-survey coil RFQ builder
 
-Maintained by MAZELU Heat Exchange (Wuxi Mazelu Heat Exchange Technology Co., Ltd.)
+Project enquiries: Kunshan Mazelu Machinery Technology Co., Ltd.
 Workshop: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China
 Official Site: https://www.wxjnhr.com/en/ | Email: sales@wxjnhr.com | Tel: +86 187 9561 3962
 """

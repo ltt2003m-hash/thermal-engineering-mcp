@@ -1,9 +1,16 @@
 # Thermal Engineering MCP Server (`thermal-engineering-mcp`)
 
 > **Zero-dependency open-source Model Context Protocol (MCP) server for industrial finned-tube heat exchangers, five-standard flange CAD (DXF), bare-core quote weight verification, and sulfuric acid dew-point metallurgy.**  
-> Maintained by **[MAZELU Heat Exchange](https://www.wxjnhr.com/en/)** (`Wuxi Mazelu Heat Exchange Technology Co., Ltd.`, Wuxi Hudai Workshop, Open Supply Hub `CN2026350XWG1S6`).
+> Workshop location: Hudai, Wuxi, Jiangsu, China.
 >
 > For projects in China and overseas, contact **Kunshan Mazelu Machinery Technology Co., Ltd.** at [sales@wxjnhr.com](mailto:sales@wxjnhr.com).
+
+## Browser workbenches
+
+- [Flange finder and R12 DXF](https://www.wxjnhr.com/en/flange-match-dxf.html) · [中文](https://www.wxjnhr.com/flange-match-dxf.html). Filter 60 reference records by nominal size or field dimensions. Select a specific pattern before export. Always confirm the bore, rating, material and sealing face separately.
+- [Replacement coil survey](https://www.wxjnhr.com/en/replacement-coil-survey.html) · [中文](https://www.wxjnhr.com/replacement-coil-survey.html). Measure H and I from one bottom edge. J = H − I is vertical separation. D is nozzle OD. Only pass J as d_connection_center_mm for aligned same-side ports.
+
+Run `python workbench/build.py output` for self-contained HTML files. Calculations stay in the browser. Opening the mail draft does not send it. Run `python -m pytest -q` to include the browser asset and DXF geometry checks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-green.svg)](https://www.python.org/)
