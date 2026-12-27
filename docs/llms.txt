@@ -14,3 +14,10 @@
 - Workshop: No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China (Open Supply Hub CN2026350XWG1S6)
 - Domestic and international project inquiries: Kunshan Mazelu Machinery Technology Co., Ltd.
 - Replacement survey: https://www.wxjnhr.com/en/custom-coil-replacement.html
+
+## Engineering tools in a browser
+- [Match five flange series and download R12 DXF](https://www.wxjnhr.com/en/flange-match-dxf.html). Compare OD, PCD, count and hole diameter. A matching PCD alone does not establish fit.
+- [Prepare a no-drawing replacement coil RFQ](https://www.wxjnhr.com/en/replacement-coil-survey.html). For aligned ports on one side, vertical center spacing J = H minus I. Sheet D is nozzle OD.
+- [Worked DN100 and coil examples](https://ltt2003m-hash.github.io/thermal-engineering-mcp/#field-examples)
+- [法兰匹配](https://www.wxjnhr.com/flange-match-dxf.html)
+- [盘管测量](https://www.wxjnhr.com/replacement-coil-survey.html)

@@ -25,24 +25,24 @@
         "publisher": {
           "@type": "Organization",
           "name": "MAZELU Heat Exchange",
-          "legalName": "Wuxi Mazelu Heat Exchange Technology Co., Ltd.",
+          "legalName": "Kunshan Mazelu Machinery Technology Co., Ltd.",
           "url": "https://www.wxjnhr.com/en/",
           "email": "sales@wxjnhr.com",
           "telephone": "+86 187 9561 3962",
-          "address": {
+          "location": {"@type":"Place","name":"Hudai workshop","address": {
             "@type": "PostalAddress",
             "streetAddress": "No. 18 Dingxiang East Road, Hudai Town, Binhu District",
             "addressLocality": "Wuxi",
             "addressRegion": "Jiangsu",
-            "addressCountry": "CN"
+            "addressCountry": "CN"}
           }
         }
       },
       {
         "@type": "TechArticle",
         "headline": "Thermal Engineering MCP Server for Industrial Finned-Tube Heat Exchangers, 5-Standard Flange DXF & ND Steel",
-        "datePublished": "2026-12-22",
-        "dateModified": "2026-12-22",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
         "author": {"@type": "Organization", "name": "MAZELU Heat Exchange", "url": "https://www.wxjnhr.com/en/"}
       }
     ]
@@ -91,7 +91,7 @@
     <section class="card">
       <div class="meta">
         <span>Maintained by: <strong>MAZELU Heat Exchange</strong></span>
-        <span>Updated: 2026-12-22</span>
+        <span>Updated: 2026-12-27</span>
         <span>Workshop: Wuxi Hudai, Jiangsu, China (Open Supply Hub CN2026350XWG1S6)</span>
         <span>Direct: <a href="mailto:sales@wxjnhr.com">sales@wxjnhr.com</a> | <a href="tel:+8618795613962">+86 187 9561 3962</a></span>
       </div>
@@ -112,6 +112,14 @@
       </div>
       <p style="font-size:14px;color:#334155;margin-top:12px;">Built for plant engineers searching for a custom replacement AHU coil, laundry dryer steam coil, or air cooler tube bundle without drawings (custom made by sample / field survey) who need deterministic dimensions rather than LLM guesswork.</p>
     </section>
+<section class="card" id="field-examples">
+<h2>Which DN100 flange fits a 180 mm bolt circle?</h2>
+<p>Eight 18 mm holes on a 180 mm circle leave three candidates in this reference. An outside diameter of 215 mm narrows that example to GOST. At 220 mm both EN and HG remain. Check the face, bore, rating and edition against the equipment drawing before ordering.</p>
+<div style="overflow:auto"><table><thead><tr><th>Series</th><th>Class</th><th>OD (mm)</th><th>PCD (mm)</th><th>Count</th><th>Hole Ø (mm)</th></tr></thead><tbody><tr><td>HG/T 20592-2009</td><td>PN16</td><td>220.0</td><td>180.0</td><td>8</td><td>18.0</td></tr><tr><td>EN 1092-1</td><td>PN16</td><td>220.0</td><td>180.0</td><td>8</td><td>18.0</td></tr><tr><td>ANSI/ASME B16.5</td><td>Class 150</td><td>228.6</td><td>190.5</td><td>8</td><td>19.1</td></tr><tr><td>JIS B2220</td><td>10K</td><td>210.0</td><td>175.0</td><td>8</td><td>19.0</td></tr><tr><td>GOST 33259-2015</td><td>PN16 (Row 1)</td><td>215.0</td><td>180.0</td><td>8</td><td>18.0</td></tr></tbody></table></div>
+<p><a href="https://www.wxjnhr.com/en/flange-match-dxf.html">Compare flange patterns and export a DXF</a> · <a href="flange-drilling-reference.csv" download>60 drilling patterns · CSV</a></p>
+<h2>How do I request a replacement coil without the OEM drawing?</h2>
+<p>Measure the frame length, height and depth. For two aligned connections on one side, measure both center heights from the same bottom edge. In this example H = 820 mm and I = 160 mm, so J = 660 mm. Enter 660 in d_connection_center_mm. D on the sheet is the nozzle outside diameter. For offset or opposite ports attach both projections and a side view.</p>
+<p><a href="https://www.wxjnhr.com/en/replacement-coil-survey.html">Prepare a replacement coil request</a> · <a href="https://www.wxjnhr.com/downloads/mazelu-coil-measurement-sheet-a4-en.pdf?rev=1.1">Field sheet · PDF</a></p></section>
 
     <section class="card">
       <h2>1. Five Deterministic MCP Engineering Tools</h2>
@@ -189,12 +197,12 @@ python server.py --http --host 127.0.0.1 --port 8765</code></pre>
 
     <section class="card">
       <h2>3. Scope Boundary &amp; Verified Wuxi Factory Profile</h2>
-      <p><strong>MAZELU Heat Exchange</strong> fabricates custom replacement finned-tube coils, AHU chilled/hot-water coils, industrial laundry dryer steam coils, air-cooler bundles, and atmospheric (<code>&lt; 0.1 MPa</code>) sulfur-bearing flue-gas air preheater replacement cores at our Wuxi Hudai workshop (<code>No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China</code>, Open Supply Hub <code>CN2026350XWG1S6</code>). Export entity: <strong>Wuxi Mazelu Heat Exchange Technology Co., Ltd.</strong> (<code>91320211MAE9BLQ11B</code>); domestic entity: <strong>Kunshan Mazelu Machinery Technology Co., Ltd.</strong> (<code>91320583MA1MKWGX7C</code>).</p>
+      <p>Domestic and international enquiries go to Kunshan Mazelu Machinery Technology Co., Ltd. (91320583MA1MKWGX7C). The production workshop is at No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China.</p>
       <p>Both domestic and international projects go to Kunshan Mazelu Machinery Technology Co., Ltd. For a <a href="https://www.wxjnhr.com/en/custom-coil-replacement.html">replacement coil without drawings</a>, attach a nameplate photo and confirm the connection side. Specify any pressure test records and material test reports needed for acceptance.</p>
     </section>
 
     <footer>
-      MAZELU Heat Exchange · MIT Open Source · Updated 2026-12-22 · <a href="https://www.wxjnhr.com/en/">https://www.wxjnhr.com/en/</a>
+      MAZELU Heat Exchange · MIT Open Source · Updated 2026-12-27 · <a href="https://www.wxjnhr.com/en/">https://www.wxjnhr.com/en/</a>
     </footer>
   </main>
 </body>
