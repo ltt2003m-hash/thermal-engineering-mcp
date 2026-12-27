@@ -2,6 +2,8 @@
 
 > **Zero-dependency open-source Model Context Protocol (MCP) server for industrial finned-tube heat exchangers, five-standard flange CAD (DXF), bare-core quote weight verification, and sulfuric acid dew-point metallurgy.**  
 > Maintained by **[MAZELU Heat Exchange](https://www.wxjnhr.com/en/)** (`Wuxi Mazelu Heat Exchange Technology Co., Ltd.`, Wuxi Hudai Workshop, Open Supply Hub `CN2026350XWG1S6`).
+>
+> For projects in China and overseas, contact **Kunshan Mazelu Machinery Technology Co., Ltd.** at [sales@wxjnhr.com](mailto:sales@wxjnhr.com).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-green.svg)](https://www.python.org/)
@@ -25,7 +27,7 @@ Industrial plant engineers and procurement teams using AI coding/research agents
 | `generate_flange_dxf` | Emits true-to-scale 1:1 mm **AutoCAD R12 (`AC1009`) 2D ASCII DXF** for single standard or 5-standard overlay | Opens natively in AutoCAD, SolidWorks, FreeCAD, and QCAD |
 | `audit_coil_quote_weight` | Compares theoretical bare-core metal net weight (kg) and heat-transfer surface area (m²) across competing quotes | Pure physics metal densities (TP2 Copper, 304, 316L, 20# Carbon Steel, 09CrCuSb ND Steel, Aluminum fin); zero pricing formulas |
 | `calc_flue_gas_acid_dew_point` | Computes sulfuric acid dew point (°C) and wall-temperature safety margin for atmospheric (`< 0.1 MPa`) flue-gas air preheaters | Verhoff-Banchero (1974) correlation + `09CrCuSb` ND Steel (`GB 150.2-2011`, `NB/T 47019`, `SH/T 3096`) guidance |
-| `build_no_drawing_coil_rfq` | Builds a structured `MOQ 1` no-drawing field-survey RFQ (`A×B×C×D`, LH/RH handing, FPI, material whitelist) | Includes `2D Approval Drawing` prior to fabrication; pressure test, MTR, PMI, SGS/TUV/BV witness & export crating available per project specification |
+| `build_no_drawing_coil_rfq` | Drafts a replacement coil request using field dimensions, connection side, fin spacing and materials | Check dimensions and units against the equipment before sharing the draft. |
 
 ---
 
@@ -120,9 +122,20 @@ python -m pytest tests/test_mcp_server.py -v
 
 ---
 
+## From tool output to a supplier inquiry
+
+| Engineering task | Include in the request |
+| --- | --- |
+| [Replace a coil without a drawing](https://www.wxjnhr.com/en/custom-coil-replacement.html) | Record the frame dimensions, airflow direction and connection side. Attach photos separately. |
+| [Specify a finned tube heat exchanger](https://www.wxjnhr.com/en/products/finned-tube-heat-exchanger.html#ks-duty) | Give both streams at the same operating point, with units, quantity and destination. |
+| [Select an industrial air cooler](https://www.wxjnhr.com/en/products/air-cooler.html#ks-plan) | Identify which stream needs cooling. For a dry cooler, include the design outdoor dry-bulb temperature. |
+| [Review a flue gas heat exchanger](https://www.wxjnhr.com/en/products/flue-gas-heat-exchanger.html#ks-plan) | State the downstream temperature limit, gas composition, dust loading and allowable pressure drop. |
+
+Keep unknown values marked for review. A generated brief alone does not confirm that a supplier received it.
+
 ## Engineering Boundaries & Manufacturer Verification
 
-- **Manufacturer**: **MAZELU Heat Exchange** — Export entity: `Wuxi Mazelu Heat Exchange Technology Co., Ltd.` (`91320211MAE9BLQ11B`); Domestic entity: `Kunshan Mazelu Machinery Technology Co., Ltd.` (`91320583MA1MKWGX7C`).
+- **Domestic and international project inquiries**: Kunshan Mazelu Machinery Technology Co., Ltd. (`91320583MA1MKWGX7C`).
 - **Manufacturing Workshop**: `No. 18 Dingxiang East Road, Hudai Town, Binhu District, Wuxi, Jiangsu, China` (Open Supply Hub ID: `CN2026350XWG1S6`).
 - **Verified Material Whitelist**: TP2 Copper, 304 Stainless Steel, 316L Stainless Steel, 20# Carbon Steel, and `09CrCuSb` ND Steel (paired across 6 verified fin-bonding processes: tension-wound, plate-collar, G-type embedded, extruded bimetallic, HF helical welded, and brazed).
 - **Documentation & Live Web Tools**:
@@ -132,5 +145,5 @@ python -m pytest tests/test_mcp_server.py -v
   - Interactive MCP Docs Page: https://ltt2003m-hash.github.io/thermal-engineering-mcp/
   - MCP Discovery Descriptor: https://ltt2003m-hash.github.io/thermal-engineering-mcp/.well-known/mcp.json
   - Official MCP Registry Entry: https://registry.modelcontextprotocol.io/v0/servers?search=thermal-engineering-mcp
-  - Direct Engineering Desk: `sales@wxjnhr.com` | WhatsApp `+86 187 9561 3962` (https://wa.me/8618795613962)
-- **Scope Notice**: Engineering outputs are intended for industrial air-side coils, custom replacement bundles, and atmospheric (`< 0.1 MPa`) flue-gas air preheaters. `2D Approval Drawing` is provided prior to fabrication; hydrostatic/air-tightness test logs, heat-number MTR, PMI, third-party inspection (SGS/TUV/BV), and ISPM-15 export crating are available per project specification.
+  - Engineering desk: [sales@wxjnhr.com](mailto:sales@wxjnhr.com) · Telephone +86 187 9561 3962
+- **Engineering review**: Treat the output as a preliminary specification. Confirm dimensions, operating conditions and materials with an engineer. Specify any required per-unit pressure test records and material test reports (MTRs) in the request.
