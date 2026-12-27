@@ -20,9 +20,9 @@ SERVER = ROOT / "server.py"
 def run_rpc_session(messages: list[dict]) -> list[dict]:
     stdin_payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
-        [sys.executable, str(SERVER)],
+        [sys.executable, "-X", "utf8", str(SERVER)],
         input=stdin_payload,
-        text=True,
+        text=True, encoding="utf-8",
         capture_output=True,
         timeout=20,
         check=True,
@@ -456,9 +456,9 @@ def test_stdio_non_object_json_returns_32600_and_survives() -> None:
         ]
     ) + "\n"
     proc = subprocess.run(
-        [sys.executable, str(SERVER)],
+        [sys.executable, "-X", "utf8", str(SERVER)],
         input=stdin_payload,
-        text=True,
+        text=True, encoding="utf-8",
         capture_output=True,
         timeout=20,
         check=True,
@@ -543,3 +543,20 @@ def test_field_sheet_j_preserves_spacing_near_casing_height():
     assert "J=570mm" in dxf and "NOT FOR FABRICATION" in dxf
     with pytest.raises(ValueError, match="J exceeds"):
         build(dict(args, d_connection_center_mm=610))
+
+
+def test_external_header_needs_review_before_dxf():
+    from mazelu_thermal_mcp.server import tool_build_no_drawing_coil_rfq as build
+    for j in (995, 1000, 1100):
+        args = dict(a_casing_length_mm=1500, b_casing_height_mm=1000, c_casing_depth_mm=220,
+                    d_connection_center_mm=j, connection_handing="LH", tube_od_mm=16)
+        result = build(args)
+        assert result["requires_offset_review"] == (j >= 1000)
+        assert ("REVIEW REQUIRED" in result["rfq_ready_text"]) == (j >= 1000)
+        if j >= 1000:
+            try:
+                build(dict(args, include_approval_dxf_r12=True))
+            except ValueError as exc:
+                assert "offsets" in str(exc)
+            else:
+                raise AssertionError("invalid centered drawing")

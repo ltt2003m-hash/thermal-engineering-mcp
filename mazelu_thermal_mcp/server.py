@@ -769,7 +769,13 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
         "7. Please confirm drawing review, individual pressure test records and material test reports.\n"
     )
 
-    extra_dxf: Dict[str, Any] = {}
+    review = d_mm >= b_mm
+    if review:
+        rfq_text += ("REVIEW REQUIRED: J is at least casing height B. Confirm the reference edge, "
+                     "same-side port offsets and any external headers before quoting.\n")
+    extra_dxf: Dict[str, Any] = {"requires_offset_review": review}
+    if review and args.get("include_approval_dxf_r12") is True:
+        raise ValueError("J exceeds or equals casing height. Review external offsets.")
     if args.get("include_approval_dxf_r12") is True:
         if tube_od_mm is None or handing.split()[0].upper() not in ("LH", "RH"):
             raise ValueError("DXF requires tube_od_mm and connection_handing (LH or RH).")
