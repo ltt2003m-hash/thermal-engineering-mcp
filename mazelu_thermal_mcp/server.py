@@ -794,7 +794,7 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
             "domestic_entity": PROJECT_COMPANY,
             "project_company_id": "91320583MA1MKWGX7C",
             "measurement_guide": OFFICIAL_SITE + "custom-coil-replacement.html",
-            "field_sheet": OFFICIAL_PORTAL_ROOT + "downloads/mazelu-coil-measurement-sheet-a4-en.pdf",
+            "field_sheet": OFFICIAL_PORTAL_ROOT + "downloads/mazelu-coil-measurement-sheet-a4-en.pdf?rev=1.1",
             "workshop": WORKSHOP_ADDR,
             "open_supply_hub_id": OS_HUB_ID,
             "email": CONTACT_EMAIL,

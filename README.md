@@ -124,7 +124,7 @@ python -m pytest tests/test_mcp_server.py -v
 
 ## How to measure a replacement AHU coil without a drawing
 
-Face the air inlet. Use the bottom left corner of the casing as the origin on the [MAZELU A4 survey sheet](https://www.wxjnhr.com/downloads/mazelu-coil-measurement-sheet-a4-en.pdf). Record the outer casing, not the finned face. All dimensions below are illustrative, in millimetres.
+Face the air inlet. Use the bottom left corner of the casing as the origin on the [MAZELU A4 survey sheet](https://www.wxjnhr.com/downloads/mazelu-coil-measurement-sheet-a4-en.pdf?rev=1.1). Record the outer casing, not the finned face. All dimensions below are illustrative, in millimetres.
 
 | Field on the sheet | Example | Tool input |
 | --- | ---: | --- |
