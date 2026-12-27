@@ -525,3 +525,21 @@ def test_project_desk_and_unconfirmed_coil_inputs():
         assert "Quantity 7 |" in complete["rfq_ready_text"]
         assert "Spain" in complete["rfq_ready_text"]
         assert "SECTION" in complete["approval_envelope_dxf_r12"]
+
+
+def test_field_sheet_j_preserves_spacing_near_casing_height():
+    import pytest
+    from mazelu_thermal_mcp.server import tool_build_no_drawing_coil_rfq as build
+
+    args = dict(a_casing_length_mm=1100.5, b_casing_height_mm=600, c_casing_depth_mm=120,
+                d_connection_center_mm=570, tube_od_mm=12.7, connection_handing="LH",
+                include_approval_dxf_r12=True)
+    result = build(args)
+    assert "sheet J" in result["rfq_ready_text"]
+    dxf = result["approval_envelope_dxf_r12"]
+    circles = dxf.split("\nCIRCLE\n")[1:]
+    ys = [float(c.split("\n20\n")[1].splitlines()[0]) for c in circles]
+    assert len(ys) == 2 and ys[1] - ys[0] == 570
+    assert "J=570mm" in dxf and "NOT FOR FABRICATION" in dxf
+    with pytest.raises(ValueError, match="J exceeds"):
+        build(dict(args, d_connection_center_mm=610))

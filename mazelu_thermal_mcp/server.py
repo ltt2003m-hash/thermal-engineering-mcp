@@ -699,12 +699,14 @@ def _build_coil_envelope_r12_dxf(a_mm: float, b_mm: float, c_mm: float, d_mm: fl
                            (side_x0, 0, side_x0 + c_mm, 0), (side_x0 + c_mm, 0, side_x0 + c_mm, b_mm),
                            (side_x0 + c_mm, b_mm, side_x0, b_mm), (side_x0, b_mm, side_x0, 0)):
         ents.extend(_dxf_line(float(x1), float(y1), float(x2), float(y2), "CASING", 7))
-    ny1 = max(25.0, (b_mm - min(d_mm, b_mm * 0.85)) / 2.0)
-    ny2 = min(b_mm - 25.0, ny1 + d_mm)
+    if d_mm > b_mm:
+        raise ValueError("J exceeds casing height. Review connection offsets before drawing.")
+    ny1 = (b_mm - d_mm) / 2.0
+    ny2 = ny1 + d_mm
     nx = a_mm + 45.0 if is_rh else -45.0
     ents.extend(_dxf_circle(nx, ny1, max(12.0, od_mm), "NOZZLES", 3))
     ents.extend(_dxf_circle(nx, ny2, max(12.0, od_mm), "NOZZLES", 3))
-    ents.extend(_dxf_text(0.0, -45.0, 14.0, f"MAZELU Heat Exchange 1:1 R12 GA | A={a_mm:g}xB={b_mm:g}xC={c_mm:g} D={d_mm:g}mm ({'RH' if is_rh else 'LH'})", "ANNOTATIONS", 7))
+    ents.extend(_dxf_text(0.0, -45.0, 14.0, f"MAZELU Heat Exchange R12 SURVEY ONLY - CENTERED SYMBOLS, NOT FOR FABRICATION | A={a_mm:g}xB={b_mm:g}xC={c_mm:g} J={d_mm:g}mm ({'RH' if is_rh else 'LH'})", "ANNOTATIONS", 7))
     return "\n".join([*hdr, *ents, "0", "ENDSEC", "0", "EOF"]) + "\n"
 
 
@@ -759,7 +761,7 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
         f"Subject: Quantity {qty} | Custom No-Drawing Replacement Coil RFQ ({a_mm:g}x{b_mm:g}x{c_mm:g} mm)\n\n"
         f"To: {PROJECT_COMPANY} ({CONTACT_EMAIL} / Tel. {CONTACT_PHONE})\n"
         f"1. Casing Envelope (A x B x C): {a_mm:g} mm (L) x {b_mm:g} mm (H) x {c_mm:g} mm (D)\n"
-        f"2. Connection Center Distance (D) & Handing: {d_mm:g} mm | {handing}\n"
+        f"2. Connection Center Distance (sheet J) & Handing: {d_mm:g} mm | {handing}\n"
         f"3. Fluid & Duty: {fluid}\n"
         f"4. Tube & Fin Target: OD {od_text} | {fpi} | Tube: {tube_mat} | Fin: {fin_mat}\n"
         f"5. Nozzle / Flange Connection: {flange_std}\n"
@@ -777,7 +779,7 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
         **extra_dxf,
         "survey_checklist": [
             "Confirm LH vs RH connection handing while standing facing the airflow inlet.",
-            "Measure A (casing length), B (casing height), C (casing depth), and D (header nozzle center-to-center).",
+            "Measure A (casing length), B (casing height), C (casing depth), and J (vertical center spacing H minus I for a same-side pair). Sheet D is nozzle size.",
             "Measure flange OD, bolt-circle PCD, bolt count, and hole diameter (do not rely on DN alone).",
             "Attach 3 site photos: full face, header/nozzle side, and close-up fin spacing with a ruler.",
         ],
@@ -792,6 +794,7 @@ def tool_build_no_drawing_coil_rfq(args: Dict[str, Any]) -> Dict[str, Any]:
             "domestic_entity": PROJECT_COMPANY,
             "project_company_id": "91320583MA1MKWGX7C",
             "measurement_guide": OFFICIAL_SITE + "custom-coil-replacement.html",
+            "field_sheet": OFFICIAL_PORTAL_ROOT + "downloads/mazelu-coil-measurement-sheet-a4-en.pdf",
             "workshop": WORKSHOP_ADDR,
             "open_supply_hub_id": OS_HUB_ID,
             "email": CONTACT_EMAIL,
@@ -1056,7 +1059,7 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "d_connection_center_mm": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "description": "Dimension D: center-to-center spacing between inlet and outlet header connections in mm (e.g. 820).",
+                    "description": "Sheet J (H minus I), not nozzle size D: center-to-center spacing between vertically aligned header connections in mm (e.g. 820).",
                 },
                 "connection_handing": {
                     "type": "string",
@@ -1105,7 +1108,7 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "include_approval_dxf_r12": {
                     "type": "boolean",
                     "default": False,
-                    "description": "Requires tube_od_mm and connection_handing. When true, includes a 1:1 mm AutoCAD R12 (AC1009) 2D coil envelope approval drawing DXF string.",
+                    "description": "Requires tube_od_mm and connection_handing. When true, includes a millimetre AutoCAD R12 (AC1009) survey schematic with centered nozzle symbols, not a fabrication drawing, as a DXF string.",
                 },
             },
         },

@@ -122,6 +122,21 @@ python -m pytest tests/test_mcp_server.py -v
 
 ---
 
+## How to measure a replacement AHU coil without a drawing
+
+Face the air inlet. Use the bottom left corner of the casing as the origin on the [MAZELU A4 survey sheet](https://www.wxjnhr.com/downloads/mazelu-coil-measurement-sheet-a4-en.pdf). Record the outer casing, not the finned face. All dimensions below are illustrative, in millimetres.
+
+| Field on the sheet | Example | Tool input |
+| --- | ---: | --- |
+| Overall length A | 1100.5 | `a_casing_length_mm` |
+| Height B | 600 | `b_casing_height_mm` |
+| Depth C | 120 | `c_casing_depth_mm` |
+| Upper and lower center heights H and I | 510 and 60 | For a same-side vertical pair, enter **450** (J = H − I) in `d_connection_center_mm`. |
+
+**D on the sheet is the nozzle size.** Keep it separate from J and from the individual tube outside diameter. If the two connections have different horizontal offsets or sit on opposite ends, supply both positions and photos for review. Do not use the vertical example to infer the distance.
+
+The optional DXF centers the pair vertically. It does not encode absolute nozzle elevations or connection projections. Keep the original survey with the sketch.
+
 ## From tool output to a supplier inquiry
 
 | Engineering task | Include in the request |
