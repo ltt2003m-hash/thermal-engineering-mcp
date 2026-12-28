@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mazelu-thermal-engineering-mcp"
-version = "1.0.3"
+version = "1.1.0"
 description = "Zero-dependency STDIO & Streamable HTTP MCP server for DN25-DN300 5-standard flange DXF CAD, bare-core coil quote weight audit, Verhoff-Banchero 09CrCuSb ND steel acid dew point, and MOQ-1 no-drawing coil RFQ building (MAZELU Heat Exchange)."
 readme = "README.md"
 license = "MIT"

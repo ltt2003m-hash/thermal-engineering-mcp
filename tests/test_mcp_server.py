@@ -421,7 +421,8 @@ def test_r12_dxf_strict_ac1009_and_glama_get_head_probes() -> None:
 
     fl_res = tool_lookup_five_standard_flange({"od_mm": 215.0, "adjacent_hole_mm": 68.88, "bolt_count": 8, "hole_mm": 18.0})
     assert "GOST" in fl_res["matches"][0]["standard"]
-    assert fl_res["matches"][0]["fit_verdict"] == "EXACT_STANDARD_MATCH"
+    assert fl_res["matches"][0]["fit_verdict"] == "CLOSE_VERIFY_CALIPER_AND_FACE"
+    assert fl_res["measurement_review"]["pcd_inferred"]
 
     # Regression guards: bool / non-integer / non-positive dn_mm & top_k
     import pytest
@@ -560,3 +561,21 @@ def test_external_header_needs_review_before_dxf():
                 assert "offsets" in str(exc)
             else:
                 raise AssertionError("invalid centered drawing")
+
+def test_measurement_review_before_limit():
+    from mazelu_thermal_mcp.server import tool_lookup_five_standard_flange as lookup
+    args = dict(od_mm=220, pcd_mm=180, bolt_count=8, hole_mm=18, top_k=1)
+    result = lookup(args)
+    assert len(result["matches"]) == 1
+    assert result["matches"][0]["fit_verdict"] == "AMBIGUOUS_DIMENSION_MATCH"
+    review = result["measurement_review"]
+    assert review["best_count"] == 2
+    assert {x[1] for x in review["best_candidates"]} == {"EN 1092-1", "HG/T 20592-2009"}
+    assert lookup(dict(args, od_mm=215))["matches"][0]["fit_verdict"] == "EXACT_STANDARD_MATCH"
+    for od in (215.001, 215.01):
+        assert lookup(dict(args, od_mm=od))["matches"][0]["fit_verdict"].startswith("CLOSE")
+    partial = lookup({"bolt_count": 8, "top_k": 20})
+    assert len(partial["matches"]) == 20
+    assert partial["matches"][0]["fit_verdict"] == "PARTIAL_DIMENSION_MATCH"
+    assert "od_mm" in partial["measurement_review"]["missing_dimensions"]
+    assert partial["reference_blueprint_url"].endswith("/flanges/")

@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 SERVER_NAME = "mazelu-thermal-engineering-mcp"
-SERVER_VERSION = "1.0.3"
+SERVER_VERSION = "1.1.0"
 PROTOCOL_VERSION = "2024-11-05"
 
 PROJECT_COMPANY = "Kunshan Mazelu Machinery Technology Co., Ltd."
@@ -126,6 +126,8 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
         top_k_num = _parse_positive_number(top_k_raw, "top_k")
         if not top_k_num.is_integer():
             raise ValueError(f"top_k must be a positive integer (got {top_k_raw!r}).")
+        if top_k_num > 20:
+            raise ValueError("top_k cannot exceed 20.")
         top_k = int(top_k_num)
 
     candidates = records
@@ -153,23 +155,27 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
     else:
         bolt_count = None
     hole_mm = _parse_positive_number(hole_mm, "hole_mm") if (hole_mm is not None and hole_mm != "") else None
+    inferred = False
     if adjacent_hole_mm is not None and adjacent_hole_mm != "":
         adj_val = _parse_positive_number(adjacent_hole_mm, "adjacent_hole_mm")
         if bolt_count is None or bolt_count < 3:
             raise ValueError("bolt_count (>= 3) is required when computing PCD from adjacent_hole_mm.")
         if pcd_mm is None:
+            inferred = True
             pcd_mm = round(adj_val / math.sin(math.pi / bolt_count), 2)
 
+    missing = [key for key, value in (("od_mm", od_mm), ("pcd_mm", pcd_mm),
+               ("bolt_count", bolt_count), ("hole_mm", hole_mm)) if value is None]
     scored: List[Dict[str, Any]] = []
     for rec in candidates:
         err = 0.0
         deltas: Dict[str, Any] = {}
         if od_mm is not None:
-            d = round(float(od_mm) - float(rec["od_mm"]), 2)
+            d = float(od_mm) - float(rec["od_mm"])
             deltas["delta_od_mm"] = d
             err += abs(d) * 2.0
         if pcd_mm is not None:
-            d = round(float(pcd_mm) - float(rec["pcd_mm"]), 2)
+            d = float(pcd_mm) - float(rec["pcd_mm"])
             deltas["delta_pcd_mm"] = d
             err += abs(d) * 3.0
         if bolt_count is not None:
@@ -177,14 +183,14 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
             deltas["delta_bolt_count"] = d
             err += abs(d) * 25.0
         if hole_mm is not None:
-            d = round(float(hole_mm) - float(rec["bolt_hole_mm"]), 2)
+            d = float(hole_mm) - float(rec["bolt_hole_mm"])
             deltas["delta_hole_mm"] = d
             err += abs(d) * 1.5
 
         verdict = "REFERENCE_ROW"
         if deltas:
-            if err <= 1.0:
-                verdict = "EXACT_STANDARD_MATCH"
+            if err == 0 and not inferred:
+                verdict = "PARTIAL_DIMENSION_MATCH" if missing else "EXACT_STANDARD_MATCH"
             elif err <= 6.0:
                 verdict = "CLOSE_VERIFY_CALIPER_AND_FACE"
             else:
@@ -192,7 +198,7 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
 
         scored.append(
             {
-                "score_penalty": round(err, 3),
+                "score_penalty": err,
                 "fit_verdict": verdict,
                 "dn_mm": rec["dn_mm"],
                 "standard": rec["standard"],
@@ -209,11 +215,26 @@ def tool_lookup_five_standard_flange(args: Dict[str, Any]) -> Dict[str, Any]:
         )
 
     scored.sort(key=lambda x: (x["score_penalty"], x["dn_mm"], x["standard"]))
-    matches = scored[: max(1, min(top_k, 15))]
-    target_dn = matches[0]["dn_mm"] if matches else dn_mm
+    # Determine ambiguity before applying the caller's display limit.
+    best = [r for r in scored if r["score_penalty"] == scored[0]["score_penalty"]]
+    if len(best) > 1:
+        for row in best:
+            if row["fit_verdict"] == "EXACT_STANDARD_MATCH":
+                row["fit_verdict"] = "AMBIGUOUS_DIMENSION_MATCH"
+    matches = scored[:top_k]
+    target_dn = best[0]["dn_mm"] if len({r["dn_mm"] for r in best}) == 1 else None
     return {
         "query": args,
         "matches": matches,
+        "measurement_review": {
+            "missing_dimensions": missing,
+            "pcd_inferred": inferred,
+            "best_count": len(best),
+            "best_candidates": [
+                [r["dn_mm"], r["standard"], r["pressure_class"]] for r in best
+            ] if len(best) > 1 and len(missing) < 4 else [],
+            "guidance": "Never infer a standard from row order. Verify markings, rating, facing and drawing independently.",
+        },
         "critical_field_warning": (
             "Never specify replacement heat-exchanger flanges by DN alone. "
             "For example at DN100, GOST 33259-2015 PN16 Row 1 OD is 215 mm (-5 mm vs EN 1092-1 220 mm) "
@@ -901,7 +922,7 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
             "Match industrial heat-exchanger flange dimensions across 5 global standards "
             "(HG/T 20592-2009 PN16, EN 1092-1:2018 PN16, ANSI B16.5 Class 150, JIS B2220 10K, GOST 33259-2015 PN16 Row 1) "
             "from DN25 to DN300 using nominal DN or field caliper readings (OD, PCD, bolt count, hole diameter). "
-            "Returns ranked candidates with exact mm deltas and mismatch warnings."
+            "Check measurement_review before reporting candidates. Ties persist even with top_k=1; dimensions do not prove interchangeability."
         ),
         "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
