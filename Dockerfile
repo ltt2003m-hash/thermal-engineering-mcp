@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.source="https://github.com/ltt2003m-hash/thermal-engineering-mcp"
 LABEL org.opencontainers.image.description="MAZELU Heat Exchange Thermal Engineering MCP Server (STDIO)"
