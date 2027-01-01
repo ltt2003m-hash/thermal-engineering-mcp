@@ -4,7 +4,7 @@ Zero external dependencies (Python 3.9+ stdlib only).
 Provides five deterministic industrial heat-exchanger engineering tools for AI agents
 (Claude Desktop, Cursor, VS Code, Antigravity, LangChain, OpenAI Agents):
   1. lookup_five_standard_flange  — 60-record DN25–DN300 HG/EN/ANSI/JIS/GOST caliper matcher
-  2. generate_flange_dxf          — True-to-scale AutoCAD R12 (AC1009) 2D DXF blueprint generator
+  2. generate_flange_dxf          — Flange reference pattern, no bore or machining approval
   3. audit_coil_quote_weight      — Pure physical bare-core metal weight & surface-area auditor
   4. calc_flue_gas_acid_dew_point — Verhoff-Banchero sulfuric acid dew-point & 09CrCuSb ND steel check
   5. build_no_drawing_coil_rfq    — Structured no-drawing field-survey coil RFQ builder
@@ -291,36 +291,50 @@ def _dxf_text(x: float, y: float, height: float, text: str, layer: str, color: i
 
 
 def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
-    """生成 AutoCAD R12 (AC1009) 1:1 真实毫米比例的 2D ASCII DXF 法兰矢量图纸。"""
-    dn_val = _parse_positive_number(args.get("dn_mm"), "dn_mm")
-    dn_mm = int(round(dn_val))
-    if abs(dn_val - dn_mm) > 1e-6:
-        raise ValueError(f"Unsupported DN={args.get('dn_mm')}. Supported: 25,32,40,50,65,80,100,125,150,200,250,300.")
-    std_filter = str(args.get("standard", "EN")).strip().upper()
-    records = [r for r in load_flange_records() if int(r["dn_mm"]) == dn_mm]
+    """Explicit catalogue drilling reference. DN is a designation, never a bore."""
+    if not isinstance(args, dict) or set(args) != {"dn_mm", "standard"}:
+        raise ValueError("Specify only dn_mm and standard. Check measurements with lookup_five_standard_flange first.")
+    dn_val = _parse_positive_number(args["dn_mm"], "dn_mm")
+    if not dn_val.is_integer():
+        raise ValueError("dn_mm must be an integer.")
+    dn_mm = int(dn_val)
+    std_filter = str(args["standard"]).strip().upper()
+    records = [r for r in load_flange_records() if r["dn_mm"] == dn_mm]
     if not records:
         raise ValueError(f"Unsupported DN={dn_mm}. Supported: 25,32,40,50,65,80,100,125,150,200,250,300.")
 
+    def family(rec):
+        return rec["standard"].split()[0].split("/")[0]
+
     if std_filter in ("ALL", "ALL_5", "ALL_5_OVERLAY", "OVERLAY"):
         selected = records
+        std_filter = "ALL_5_OVERLAY"
     else:
-        selected = [r for r in records if std_filter in r["standard"].upper()]
-        if not selected:
-            raise ValueError(f"Standard '{std_filter}' not found for DN{dn_mm}. Try HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY.")
+        selected = [r for r in records if std_filter in (family(r), r["standard"].upper())]
+        if len(selected) != 1:
+            raise ValueError("Select HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY.")
+        std_filter = family(selected[0])
 
     color_map = {"HG": 5, "EN": 7, "ANSI": 30, "JIS": 3, "GOST": 1}
     entities: List[str] = []
     max_od = max(float(r["od_mm"]) for r in selected)
     axis_ext = max_od * 0.62
 
-    # 正交中心线与公称通径内孔圆
+    # Avoid duplicate contours in an overlay. PCD is a construction dimension.
+    emitted = set()
+
+    def add_circle(x, y, radius, layer, color):
+        key = tuple(round(v, 4) for v in (x, y, radius))
+        if key not in emitted:
+            entities.extend(_dxf_circle(x, y, radius, layer, color))
+            emitted.add(key)
+
     entities.extend(_dxf_line(-axis_ext, 0.0, axis_ext, 0.0, "CENTERLINES", 8))
     entities.extend(_dxf_line(0.0, -axis_ext, 0.0, axis_ext, "CENTERLINES", 8))
-    entities.extend(_dxf_circle(0.0, 0.0, dn_mm / 2.0, "NOMINAL_BORE", 8))
 
     summary_rows: List[Dict[str, Any]] = []
     for rec in selected:
-        std_key = next((k for k in color_map if k in rec["standard"].upper()), "EN")
+        std_key = family(rec)
         layer = f"FLANGE_{std_key}"
         color = color_map[std_key]
         od = float(rec["od_mm"])
@@ -328,14 +342,13 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
         n = int(rec["bolt_count"])
         hole_d = float(rec["bolt_hole_mm"])
 
-        # 外径圆 + 螺栓中心圆 PCD + 跨中心线对称排布的 N 个螺栓孔
-        entities.extend(_dxf_circle(0.0, 0.0, od / 2.0, layer, color))
-        entities.extend(_dxf_circle(0.0, 0.0, pcd / 2.0, f"{layer}_PCD", color))
+        # 外径圆 + 跨中心线对称排布的 N 个螺栓孔
+        add_circle(0.0, 0.0, od / 2.0, layer, color)
         for k in range(n):
             theta = (2.0 * math.pi * k / n) + (math.pi / n)
             bx = (pcd / 2.0) * math.cos(theta)
             by = (pcd / 2.0) * math.sin(theta)
-            entities.extend(_dxf_circle(bx, by, hole_d / 2.0, f"{layer}_HOLES", color))
+            add_circle(bx, by, hole_d / 2.0, f"{layer}_HOLES", color)
 
         summary_rows.append(
             {
@@ -348,30 +361,31 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
             }
         )
 
-    # 图框标题注记（毫米单位，1:1 真实比例）
-    entities.extend(
-        _dxf_text(
-            -max_od * 0.55,
-            -max_od * 0.68,
-            max(4.5, max_od * 0.025),
-            f"DN{dn_mm} Flange 1:1 mm DXF ({std_filter}) | {BRAND_EN} | {OFFICIAL_SITE}",
-            "ANNOTATIONS",
-            7,
-        )
-    )
-
-    half_ext = max_od * 0.72
+    # Use model-space TEXT for readers that ignore comments or metadata.
+    designation = "5-STD OVERLAY / COINCIDENT CIRCLES SHOWN ONCE"
+    if len(selected) == 1:
+        designation = selected[0]["standard"] + " " + selected[0]["pressure_class"]
+    labels = [
+        "REFERENCE ONLY - NOT FOR FABRICATION",
+        "BORE OMITTED - VERIFY AGAINST APPROVED DRAWING",
+        "".join(f"\\U+{ord(c):04X}" for c in "仅供参考，禁止下料制造，未画内孔"),
+        f"DN{dn_mm} / {designation} / mm",
+        f"{BRAND_EN} | {OFFICIAL_SITE}",
+    ]
+    for idx, text in enumerate(labels):
+        entities.extend(_dxf_text(-axis_ext, -max_od * (0.68 + idx * 0.05),
+                                  max_od * 0.022, text, "ANNOTATIONS", 7))
+    half_ext = max_od * 0.97
     layer_defs = [
         ("0", 7, "CONTINUOUS"),
         ("CENTERLINES", 8, "DASHDOT"),
-        ("NOMINAL_BORE", 8, "CONTINUOUS"),
         ("ANNOTATIONS", 7, "CONTINUOUS"),
     ]
     seen_layers = {ld[0] for ld in layer_defs}
     for row_s in summary_rows:
         base_l = row_s["layer"]
         c_val = color_map.get(base_l.replace("FLANGE_", ""), 7)
-        for sub_l, lt in ((base_l, "CONTINUOUS"), (f"{base_l}_PCD", "DASHDOT"), (f"{base_l}_HOLES", "CONTINUOUS")):
+        for sub_l, lt in ((base_l, "CONTINUOUS"), (f"{base_l}_HOLES", "CONTINUOUS")):
             if sub_l not in seen_layers:
                 layer_defs.append((sub_l, c_val, lt))
                 seen_layers.add(sub_l)
@@ -418,7 +432,7 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
         "0", "EOF",
     ]
     dxf_content = "\n".join(lines) + "\n"
-    filename = f"mazelu_dn{dn_mm}_{std_filter.lower()}_flange_1to1_mm.dxf"
+    filename = f"mazelu_dn{dn_mm}_{std_filter.lower()}_flange_reference_mm.dxf"
     return {
         "filename": filename,
         "units": "mm (1:1 true scale, AutoCAD R12 AC1009)",
@@ -426,7 +440,9 @@ def tool_generate_flange_dxf(args: Dict[str, Any]) -> Dict[str, Any]:
         "standards_included": summary_rows,
         "entity_count": entities.count("CIRCLE") + entities.count("LINE") + entities.count("TEXT"),
         "dxf_content": dxf_content,
-        "note": "Save dxf_content directly to a .dxf file and open in AutoCAD, SolidWorks, FreeCAD, or QCAD. Always verify gasket face and mating nozzle before fabrication.",
+        "reference_only": True,
+        "bore_mm": None,
+        "note": "Catalogue bolt pattern only. Bore omitted. Not for fabrication. Confirm the standard, class, orientation and all dimensions against an approved drawing.",
         "maintained_by": f"{BRAND_EN} ({OFFICIAL_SITE})",
         **_contact_metadata(),
     }
@@ -931,7 +947,7 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "dn_mm": {
                     "type": "integer",
                     "enum": [25, 32, 40, 50, 65, 80, 100, 125, 150, 200, 250, 300],
-                    "description": "Nominal flange bore size in mm (DN25 to DN300).",
+                    "description": "Nominal size designation, not a measured bore (DN25 to DN300).",
                 },
                 "od_mm": {
                     "type": "number",
@@ -971,13 +987,14 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
     {
         "name": "generate_flange_dxf",
         "description": (
-            "Generate a true-to-scale 1:1 millimeter AutoCAD R12 (AC1009) 2D ASCII DXF CAD drawing "
+            "Reference-only DXF in mm, no bore, never for fabrication. Explicit catalogue pattern "
             "for any DN25-DN300 heat-exchanger flange in HG, EN, ANSI, JIS, GOST, or ALL_5_OVERLAY."
         ),
         "annotations": _READONLY_TOOL_ANNOTATIONS,
         "inputSchema": {
             "type": "object",
-            "required": ["dn_mm"],
+            "required": ["dn_mm", "standard"],
+            "additionalProperties": False,
             "properties": {
                 "dn_mm": {
                     "type": "integer",
@@ -987,7 +1004,6 @@ TOOLS_SCHEMA: List[Dict[str, Any]] = [
                 "standard": {
                     "type": "string",
                     "enum": ["HG", "EN", "ANSI", "JIS", "GOST", "ALL_5_OVERLAY"],
-                    "default": "EN",
                     "description": "Target flange standard code or ALL_5_OVERLAY for a 5-standard color-coded comparison overlay.",
                 },
             },

@@ -131,7 +131,7 @@ def test_all_five_engineering_tools_end_to_end() -> None:
     # 2. DXF R12 geometry validation
     dxf = parsed[11]["dxf_content"]
     assert "AC1009" in dxf and "EOF" in dxf
-    assert dxf.count("\nCIRCLE\n") == 1 + 2 + 8  # nominal bore + OD + PCD + 8 bolt holes
+    assert dxf.count("\nCIRCLE\n") == 1 + 8  # OD + 8 holes only, no PCD contour or assumed bore
 
     # 3. Coil bare-core weight downgrade flag
     assert parsed[12]["delta_b_vs_a"]["audit_flag"] == "HIGH_RISK_SPEC_DOWNGRADE"

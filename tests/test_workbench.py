@@ -14,6 +14,8 @@ def test_reference_geometry_and_exports(tmp_path):
     assert len(data["rows"]) == len(data["files"]) == 60
     assert len({(r["standard"],r["dn_mm"]) for r in data["rows"]}) == 60
     for row, drawing in zip(data["rows"],data["files"]):
+        assert "NOT FOR FABRICATION" in drawing and "BORE OMITTED" in drawing
+        assert "NOMINAL_BORE" not in drawing
         assert "AC1009" in drawing and drawing.rstrip().endswith("EOF")
         circles = drawing.split("\nCIRCLE\n")[1:]
         holes = [c for c in circles if abs(float(c.split("\n40\n",1)[1].splitlines()[0])*2-row["bolt_hole_mm"]) < 0.001]
@@ -28,5 +30,8 @@ def test_reference_geometry_and_exports(tmp_path):
         html=page.read_text(encoding="utf-8")
         assert "Kunshan Mazelu Machinery Technology Co., Ltd." in html
         assert "https://www.wxjnhr.com/"+page.relative_to(tmp_path).as_posix() in html
+        if page.name=="flange-match-dxf.html":
+            assert 'id="confirmPattern"' in html and "NOMINAL_BORE" not in html
+            assert html.count("NOT FOR FABRICATION") >= 60
         assert 'id="example"' in html and 'id="brief"' in html
 

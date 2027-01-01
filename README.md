@@ -10,6 +10,8 @@
 - [Flange finder and R12 DXF](https://www.wxjnhr.com/en/flange-match-dxf.html) · [中文](https://www.wxjnhr.com/flange-match-dxf.html). Filter 60 reference records by nominal size or field dimensions. Select a specific pattern before export. Always confirm the bore, rating, material and sealing face separately.
 - [Replacement coil survey](https://www.wxjnhr.com/en/replacement-coil-survey.html) · [中文](https://www.wxjnhr.com/replacement-coil-survey.html). Measure H and I from one bottom edge. J = H − I is vertical separation. D is nozzle OD. Only pass J as d_connection_center_mm for aligned same-side ports.
 
+**Withdraw previous flange downloads.** Earlier drawings may show a nominal DN circle as a bore. Never cut from these files. Re-download the marked reference drawings. In the finder, verify all four dimensions and confirm the reference before export. A shared pattern does not identify a standard. The API only accepts explicit catalogue selections. Overlays draw coincident circles once.
+
 Run `python workbench/build.py output` for self-contained HTML files. Calculations stay in the browser. Opening the mail draft does not send it. Run `python -m pytest -q` to include the browser asset and DXF geometry checks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -31,7 +33,7 @@ Industrial plant engineers and procurement teams using AI coding/research agents
 | MCP Tool | What It Solves | Verified Engineering Basis |
 | :--- | :--- | :--- |
 | `lookup_five_standard_flange` | Ranks flange candidates from field caliper readings (`OD`, `PCD`, `bolt_count`, `hole_mm`) or nominal `DN` | 60-record DN25–DN300 matrix (`HG/T 20592-2009 PN16`, `EN 1092-1 PN16`, `ANSI B16.5 Cl.150`, `JIS B2220 10K`, `GOST 33259-2015 PN16 Row 1`) |
-| `generate_flange_dxf` | Emits true-to-scale 1:1 mm **AutoCAD R12 (`AC1009`) 2D ASCII DXF** for single standard or 5-standard overlay | Opens natively in AutoCAD, SolidWorks, FreeCAD, and QCAD |
+| `generate_flange_dxf` | Catalogue DXF (R12, mm), explicit DN + standard or overlay. Bore omitted. Not for fabrication. | Opens natively in AutoCAD, SolidWorks, FreeCAD, and QCAD |
 | `audit_coil_quote_weight` | Compares theoretical bare-core metal net weight (kg) and heat-transfer surface area (m²) across competing quotes | Pure physics metal densities (TP2 Copper, 304, 316L, 20# Carbon Steel, 09CrCuSb ND Steel, Aluminum fin); zero pricing formulas |
 | `calc_flue_gas_acid_dew_point` | Computes sulfuric acid dew point (°C) and wall-temperature safety margin for atmospheric (`< 0.1 MPa`) flue-gas air preheaters | Verhoff-Banchero (1974) correlation + `09CrCuSb` ND Steel (`GB 150.2-2011`, `NB/T 47019`, `SH/T 3096`) guidance |
 | `build_no_drawing_coil_rfq` | Drafts a replacement coil request using field dimensions, connection side, fin spacing and materials | Check dimensions and units against the equipment before sharing the draft. Optional DXF output requires both tube OD and connection side (LH or RH). |

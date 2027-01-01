@@ -11,10 +11,21 @@ function finish(text){
  if(report)report+='\nTool: '+document.querySelector('link[rel=canonical]').href;output.value=report;
  for(const id of ['copy','txt','mail'])$(id).disabled=!report;
  $('copy').textContent=T('Copy','复制');
- if(flange)$('xy').disabled=$('cad').disabled=!drawing;
+ if(flange)$('xy').disabled=$('cad').disabled=!confirmed();
 }
-function dxf(i){return DATA.files[i]}
+// Search tolerance broadens the list, never the export gate.
+let patternKey='';
+function patternStamp(){
+ return JSON.stringify([choice,...['dn','unit','od','pcd','holes','hole','tol'].map(value)]);
+}
+function confirmed(){
+ return drawing && patternKey===patternStamp() && !$('confirmPattern').disabled && $('confirmPattern').checked;
+}
 function render(){
+ if(flange){
+  patternKey='';file='';$('xy').onclick=null;
+  $('confirmPattern').checked=false;$('confirmPattern').disabled=true;
+ }
  if(!flange)$('ports').hidden=value('service')!=='Steam';drawing='';svg.innerHTML='';finish('');$('results').replaceChildren();
  const sample=form.dataset.example==='yes';
  $('exampleFlag').textContent=sample?T('EXAMPLE · Replace with your own measurements','演示数据 · 请替换为实测值'):'';
@@ -30,7 +41,7 @@ function render(){
  if(!rows.length)return status(T('No match. Recheck units, PCD and hole count. No substitute selected.','无匹配。请核对单位、孔中心圆直径和孔数。'),true);
  const selected=rows.find(x=>x.i===choice)||(rows.length===1?rows[0]:null);
  const active=selected||rows[0],r=active.r;
- status(rows.length+' '+T('candidate(s). ','个候选。')+(selected?T('Check face, bore and rating independently.','请另核密封面、内径及等级。'):T('Preview of first result. Select a row to enable export.','预览首项。请选择一项后导出。')));
+ status(rows.length+' '+T('candidate(s). ','个候选。')+(selected?T('Check face, bore and rating independently.','请另核密封面、内径及等级。'):T('Preview of first result. Confirm the standard independently before selecting a row.','预览首项。请先查证标准，再选对应行。')));
  for(const {r,i} of rows){
  const b=document.createElement('button');b.type='button';b.className='row';b.setAttribute('aria-pressed',String(selected?.i===i));
  b.textContent=r.dn+'  /  '+r.standard+'  ·  '+r.pressure_class;
@@ -41,16 +52,31 @@ function render(){
  svg.innerHTML='<circle cx="200" cy="156" r="117"/><circle cx="200" cy="156" r="'+radius+'" stroke-dasharray="6 5"/><path d="M45 156H355 M200 15V289" stroke-dasharray="12 5 2 5"/><text x="10" y="20">'+r.dn+'</text><text x="12" y="311">OD '+r.od_mm+' · PCD '+r.pcd_mm+' · '+r.bolt_count+' × Ø'+r.bolt_hole_mm+' mm</text>';
  for(let j=0;j<r.bolt_count;j++){const a=(2*j+1)*Math.PI/r.bolt_count;svg.innerHTML+='<circle stroke="#cbefaa" stroke-width="2" cx="'+(200+radius*Math.cos(a))+'" cy="'+(156+radius*Math.sin(a))+'" r="'+(117*r.bolt_hole_mm/r.od_mm)+'"/>'}
  if(!selected)return;
+ const complete=measured.every(v=>v!==null);
+ // Inch display is rounded to six decimal places by the unit switch.
+ const exact=complete&&dims(r).every((v,j)=>Math.abs(measured[j]-v)<=(j===2?0:mm===1?1e-9:0.00001271));
+ const eligible=exact&&!sample;
+ code='FLANGE';
+ const msg=!complete?T('Enter OD, PCD, hole count and hole diameter to compare.','请补齐外径、孔中心圆直径、孔数和孔径。'):
+  !exact?T('Approximate result only. Recheck dimensions. DXF and CSV are locked.','仅在搜索范围内接近，尺寸不一致，已停用 DXF 和 CSV。'):
+  sample?T('Use your own measurements.','请替换为实测值。'):
+  T('Four dimensions match this record. Verify its standard and rating before download.','四项尺寸相符。下载前请独立核对标准和等级。');
+ status(msg,!eligible);
+ if(eligible){
+  patternKey=patternStamp();
+  $('confirmPattern').disabled=false;
+  drawing=DATA.files[selected.i];file=r.dn+'-'+r.standard.split(' ')[0].replace('/','-')+'-reference.dxf';
+ }
  $('xy').onclick=()=>{
- const lines=['dn_mm,standard,class,pcd_mm,hole_diameter_mm,hole_number,x_mm,y_mm'];
+ if(!confirmed()){render();return}
+ const lines=['dn_mm,standard,class,pcd_mm,hole_diameter_mm,hole_number,x_mm,y_mm,use_restriction'];
  for(let k=0;k<r.bolt_count;k++){
  const theta=(2*k+1)*Math.PI/r.bolt_count;
- lines.push([r.dn_mm,r.standard,r.pressure_class,r.pcd_mm,r.bolt_hole_mm,k+1,(r.pcd_mm*Math.cos(theta)/2).toFixed(4),(r.pcd_mm*Math.sin(theta)/2).toFixed(4)].join(','))
+ lines.push([r.dn_mm,r.standard,r.pressure_class,r.pcd_mm,r.bolt_hole_mm,k+1,(r.pcd_mm*Math.cos(theta)/2).toFixed(4),(r.pcd_mm*Math.sin(theta)/2).toFixed(4),'REFERENCE ONLY - NOT FOR FABRICATION - BORE OMITTED'].join(','))
  }
  save(file.replace('.dxf','-xy.csv'),lines.join('\r\n'))
  };
- drawing=dxf(selected.i);file=r.dn+'-'+r.standard.split(' ')[0].replace('/','-')+'.dxf';code='FLANGE';
- finish(prefix+'Flange drilling review / '+r.dn+' '+r.standard+' '+r.pressure_class+'\nOD '+r.od_mm+' mm, PCD '+r.pcd_mm+' mm, '+r.bolt_count+' × Ø'+r.bolt_hole_mm+' mm\nMeasured OD / PCD / count / hole (mm): '+measured.map(n=>n===null?'—':fmt(n)).join(' / ')+'\nSearch window ±'+fmt(tol)+' mm. Verify face, rating, bore and material. Reference only.');
+ finish(prefix+msg+'\n'+T('Catalogue reference / ','目录参考 / ')+r.dn+' '+r.standard+' '+r.pressure_class+'\nOD '+r.od_mm+' mm, PCD '+r.pcd_mm+' mm, '+r.bolt_count+' × Ø'+r.bolt_hole_mm+' mm\nMeasured OD / PCD / count / hole (mm): '+measured.map(n=>n===null?'—':fmt(n)).join(' / ')+'\nSearch window ±'+fmt(tol)+' mm. Verify orientation, face, rating, bore and material. Bore omitted. Not for fabrication.');
  }else{
  const [a,b,c,h,i,d]=['a','b','c','h','i','d'].map(num),j=fmt(h-i);
  if(j<=0)return status(T('H must be above I. Measure both from the same bottom edge.','H 须高于 I，两者以同一下沿为基准。'),true);
@@ -69,7 +95,13 @@ form.onsubmit=e=>e.preventDefault();
 form.oninput=e=>{choice='';form.dataset.example='no';if(e.target.id==='unit'){let f=value('unit')==='in'?1/25.4:25.4;for(const id of ['od','pcd','hole','tol'])if(value(id))$(id).value=+((num(id)*f).toFixed(6))}render()};
 $('reset').onclick=()=>{form.reset();form.dataset.example='no';choice='';render()};
 $('example').onclick=()=>{form.reset();choice='';form.dataset.example='yes';for(const [k,v] of Object.entries(flange?{dn:100,pcd:180,holes:8,hole:18}:{a:1500,b:1000,c:220,h:820,i:160,d:48,layout:'same'}))$(k).value=v;render()};
-if(flange)$('cad').onclick=()=>save(file,drawing);
+if(flange){
+ $('confirmPattern').onchange=()=>{
+  if(patternStamp()!==patternKey){render();return}
+  $('xy').disabled=$('cad').disabled=!confirmed();
+ };
+ $('cad').onclick=()=>{if(confirmed())save(file,drawing);else render()};
+}
 $('txt').onclick=()=>save(code+'-review.txt','\uFEFF'+report);
 $('mail').onclick=()=>{location.href='mailto:'+contact+'?subject='+encodeURIComponent('['+code+'-'+(zh?'ZH':'EN')+'] '+(form.dataset.example==='yes'?'EXAMPLE ':'')+'Engineering review')+'&body='+encodeURIComponent(report)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy').textContent=T('Copied','已复制')}catch{output.select();$('copy').textContent=T('Select Copy','请手动复制')}};

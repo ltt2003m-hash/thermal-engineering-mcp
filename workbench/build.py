@@ -59,7 +59,10 @@ def build(z,i):
         formtype='<section id="worksheet" hidden><h2>MAZELU / '+t('Replacement steam coil field worksheet','蒸汽盘管替换测量表')+'</h2><p>'+t('All dimensions in mm. Record supply and condensate independently. Use the same bottom edge for H and I.','单位 mm。供汽和凝结水接管分别记录。H、I 从同一下沿量起。')+'</p><div id="paper"></div><p>'+t('Attach inlet view with airflow arrow, piping side, nameplate and fin detail with scale. For offset ports include side views.','另附进风侧照片并标注风向、接管侧照片、铭牌和带尺翅片近照。偏置接管附侧视图。')+'</p><p>Kunshan Mazelu Machinery Technology Co., Ltd. · sales@wxjnhr.com<br>'+url+'#steam</p></section>'
         title=t('Replacement steam & water coil survey without drawings','蒸汽及水盘管无图纸替换测量助手')
     questions=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq)
-    cad='' if i else '<button id="cad" class="primary" disabled>'+t('Download DXF','下载 DXF')+'</button>'
+    warning=t('Reference only. Do not cut or fabricate from these files. The bore is omitted. DN does not specify its measured diameter. Verify the original drawing and bolt orientation. Discard earlier copies.','仅供孔位对照，禁止下料或制造。图中未画内孔，DN 不能代替实测内径。请核对原图和孔位方向，停用旧版文件。')
+    confirm=t('I checked this standard and rating against the marking or approved drawing.','我已按实物标记或确认图独立核对所选标准和等级。')
+    caution='' if i else f'<div id="referenceNote" style="margin:16px 0;line-height:1.55"><strong>{warning}</strong><label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:inherit;cursor:pointer"><input style="width:18px;height:18px;flex:none;margin:3px 0;accent-color:#bfe7aa" id="confirmPattern" type="checkbox" autocomplete="off" disabled><span>{confirm}</span></label></div>'
+    cad='' if i else '<button id="cad" class="primary" disabled>'+t('Reference DXF','下载参考 DXF')+'</button>'
     if not i:
         cad+='<button id="xy" disabled>'+t('Bolt coordinates · CSV','螺栓孔坐标 · CSV')+'</button>'
         faq.insert(0,(t('How are bolt hole coordinates calculated?','如何计算法兰螺栓孔坐标？'),t('The CSV uses the flange center as (0, 0) in mm. For N holes on a pitch circle, start half a pitch above the positive X axis. For hole k starting at zero, θ = (2k + 1)π/N, X = PCD × cos(θ)/2 and Y = PCD × sin(θ)/2. For 8 holes on a 180 mm circle the first center is (83.1492, 34.4415). Check rotation on the mating flange before use.','CSV 以法兰中心为原点，单位毫米。N 孔从 X 正轴逆时针偏半个孔距起排。k 从 0 开始，θ = (2k + 1)π/N，X = PCD × cos(θ)/2，Y = PCD × sin(θ)/2。180 mm 孔中心圆、8 孔时首孔为 (83.1492, 34.4415)。使用前核实对接面旋转方向。')))
@@ -78,7 +81,7 @@ def build(z,i):
 <p id="exampleFlag" class="mono"></p><p class="note">{t('Calculated locally. No registration or upload.','本地计算，无需注册或上传。')}</p>{extra}</section>
 <section class="sheet"><div class="bar"><span class="mono">{t('DRILLING PATTERN','孔位预览') if not i else t('SURVEY / NOT TO SCALE','尺寸示意 / 非等比例')}</span><span>mm</span></div>
 <svg viewBox="0 0 400 326" id="drawing" role="img" aria-label="{title}" fill="none" stroke="#efefe6" stroke-width="1.4"></svg>
-<div role="status" id="status"></div><div id="results"></div>
+<div role="status" id="status"></div><div id="results"></div>{caution}
 <div class="actions">{cad}<button id="txt" disabled>{t('Save TXT','保存 TXT')}</button><button id="copy" disabled>{t('Copy','复制')}</button></div>
 <p><label>{t('Engineering review request','工程复核单')}<textarea id="brief" readonly></textarea></label></p>
 <div class="actions"><button id="mail" disabled class="primary">{t('Open email draft','打开邮件草稿')} ↗</button></div><noscript>Enable JavaScript to calculate.</noscript></section></div>
